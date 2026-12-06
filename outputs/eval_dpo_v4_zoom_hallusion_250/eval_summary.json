@@ -1,0 +1,26 @@
+{
+  "adapter_path": "models/checkpoints/qwen35_9b_dpo_v4/final_adapter",
+  "second_adapter_path": null,
+  "use_zoom": true,
+  "hallusion": {
+    "benchmark": "HallusionBench (Zoom-in)",
+    "num_samples": 250,
+    "crop_fraction": 0.5,
+    "accuracy": 0.788,
+    "avg_latency_sec": 5.614,
+    "by_category": {
+      "VD": 0.7351,
+      "VS": 0.8687
+    },
+    "by_subcategory": {
+      "chart": 0.8684,
+      "figure": 0.875,
+      "illusion": 0.5789,
+      "map": 0.8,
+      "math": 0.7727,
+      "ocr": 0.871,
+      "table": 0.9394,
+      "video": 0.6939
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "clean": {
+    "condition": "clean",
+    "num_samples": 40,
+    "accuracy": 0.475
+  },
+  "blur_jpeg": {
+    "condition": "blur_jpeg",
+    "num_samples": 40,
+    "accuracy": 0.425
+  },
+  "low_contrast": {
+    "condition": "low_contrast",
+    "num_samples": 40,
+    "accuracy": 0.5
+  },
+  "occlusion": {
+    "condition": "occlusion",
+    "num_samples": 40,
+    "accuracy": 0.475
+  }
+}

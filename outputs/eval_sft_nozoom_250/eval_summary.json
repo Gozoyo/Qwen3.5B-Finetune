@@ -1,0 +1,23 @@
+{
+  "adapter_path": "models/checkpoints/qwen35_9b_ui_sft/best_adapter",
+  "second_adapter_path": null,
+  "use_zoom": false,
+  "screenspot": {
+    "benchmark": "ScreenSpot-Pro",
+    "num_samples": 250,
+    "max_pixels": 921600,
+    "grounding_accuracy": 0.336,
+    "unparsed_count": 0,
+    "avg_latency_sec": 1.924,
+    "by_ui_type": {
+      "icon": 0.2336,
+      "text": 0.4126
+    },
+    "by_group": {
+      "CAD": 0.1558,
+      "Creative": 0.4066,
+      "Dev": 0.4,
+      "Scientific": 0.4595
+    }
+  }
+}

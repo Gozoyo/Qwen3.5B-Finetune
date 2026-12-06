@@ -1,0 +1,23 @@
+{
+  "hallusion": {
+    "benchmark": "HallusionBench",
+    "num_samples": 250,
+    "accuracy": 0.752,
+    "unparsed_count": 0,
+    "avg_latency_sec": 2.061,
+    "by_category": {
+      "VD": 0.7152,
+      "VS": 0.8081
+    },
+    "by_subcategory": {
+      "chart": 0.8684,
+      "figure": 0.8333,
+      "illusion": 0.5526,
+      "map": 0.8,
+      "math": 0.8182,
+      "ocr": 0.8065,
+      "table": 0.7879,
+      "video": 0.6735
+    }
+  }
+}

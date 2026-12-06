@@ -1,0 +1,10 @@
+{
+  "num_samples": 250,
+  "global_max_pixels": 4800000,
+  "stage1_acc": 0.628,
+  "stage2_acc": 0.624,
+  "stage3_acc": 0.644,
+  "blend_acc": 0.64,
+  "stage2_crop_recall": 0.904,
+  "stage3_crop_recall": 0.876
+}

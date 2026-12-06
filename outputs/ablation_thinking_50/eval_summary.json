@@ -1,0 +1,42 @@
+{
+  "adapter_path": null,
+  "second_adapter_path": null,
+  "use_zoom": false,
+  "screenspot": {
+    "benchmark": "ScreenSpot-Pro",
+    "num_samples": 50,
+    "max_pixels": 921600,
+    "grounding_accuracy": 0.26,
+    "unparsed_count": 21,
+    "avg_latency_sec": 7.246,
+    "by_ui_type": {
+      "icon": 0.08,
+      "text": 0.44
+    },
+    "by_group": {
+      "Creative": 0.2564,
+      "Dev": 0.2727
+    }
+  },
+  "hallusion": {
+    "benchmark": "HallusionBench",
+    "num_samples": 50,
+    "accuracy": 0.36,
+    "unparsed_count": 27,
+    "avg_latency_sec": 17.474,
+    "by_category": {
+      "VD": 0.3333,
+      "VS": 0.3913
+    },
+    "by_subcategory": {
+      "chart": 0.4545,
+      "figure": 0.5714,
+      "illusion": 0.1667,
+      "map": 0.1667,
+      "math": 0.0,
+      "ocr": 0.6,
+      "table": 0.5,
+      "video": 0.25
+    }
+  }
+}

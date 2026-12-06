@@ -1,0 +1,21 @@
+{
+  "benchmark": "ScreenSpot-Pro (Out-of-Sample)",
+  "slice": "[250:396]",
+  "mode": "single",
+  "num_samples": 146,
+  "accuracy": 0.3767,
+  "avg_latency_sec": 2.59,
+  "by_ui_type": {
+    "icon": 0.125,
+    "text": 0.5732
+  },
+  "by_application": {
+    "davinci": 0.1707,
+    "photoshop": 0.5098,
+    "powerpoint": 0.4074
+  },
+  "by_group": {
+    "Creative": 0.3587,
+    "Office": 0.4074
+  }
+}

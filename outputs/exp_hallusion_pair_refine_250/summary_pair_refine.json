@@ -1,0 +1,12 @@
+{
+  "num_samples": 250,
+  "pair_cf_040_acc": 0.792,
+  "pair_cf_050_acc": 0.8,
+  "pair_cf_065_acc": 0.788,
+  "multicrop_ensemble_acc": 0.792,
+  "multicrop_vcd_010_acc": 0.792,
+  "multicrop_ens_by_cat": {
+    "VD": 0.7616,
+    "VS": 0.8384
+  }
+}

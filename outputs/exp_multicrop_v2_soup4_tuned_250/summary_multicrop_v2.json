@@ -1,0 +1,31 @@
+{
+  "num_samples": 250,
+  "global_max_pixels": 3686400,
+  "stage1_acc": 0.632,
+  "stage2w_055_acc": 0.664,
+  "stage2a_040_acc": 0.644,
+  "stage2b_028_acc": 0.676,
+  "stage3_022_acc": 0.668,
+  "medoid_acc": 0.696,
+  "cluster_consensus_acc": 0.688,
+  "medoid_by_ui_type": {
+    "icon": 0.5794,
+    "text": 0.7832
+  },
+  "medoid_by_group": {
+    "CAD": 0.8052,
+    "Creative": 0.6374,
+    "Dev": 0.6667,
+    "Scientific": 0.6486
+  },
+  "consensus_by_ui_type": {
+    "icon": 0.5701,
+    "text": 0.7762
+  },
+  "consensus_by_group": {
+    "CAD": 0.7922,
+    "Creative": 0.6264,
+    "Dev": 0.6667,
+    "Scientific": 0.6486
+  }
+}

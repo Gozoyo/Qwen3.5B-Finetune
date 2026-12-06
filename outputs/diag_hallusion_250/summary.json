@@ -1,0 +1,17 @@
+{
+  "hallusion": {
+    "benchmark": "HallusionBench",
+    "num_samples": 250,
+    "accuracy": 0.84,
+    "unparsed_count": 0,
+    "avg_latency_sec": 2.374,
+    "by_category": {
+      "VS": 0.84
+    },
+    "by_subcategory": {
+      "chart": 0.8846,
+      "map": 0.625,
+      "table": 0.8036
+    }
+  }
+}

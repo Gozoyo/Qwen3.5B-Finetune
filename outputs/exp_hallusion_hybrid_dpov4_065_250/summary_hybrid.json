@@ -1,0 +1,13 @@
+{
+  "num_samples": 250,
+  "uncertain_margin": 1.5,
+  "cot_triggered": 37,
+  "pair50_acc": 0.792,
+  "pair_40_50_ens_acc": 0.792,
+  "always_cot_acc": 0.768,
+  "gated_cot_acc": 0.768,
+  "gated_cot_by_cat": {
+    "VD": 0.7152,
+    "VS": 0.8485
+  }
+}

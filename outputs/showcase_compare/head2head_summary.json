@@ -1,0 +1,538 @@
+{
+  "summary": [
+    {
+      "name": "Base Qwen3.5-9B (Single 720p)",
+      "n": 24,
+      "acc": 0.3333,
+      "avg_latency_s": 1.412,
+      "avg_in_tokens": 948.2,
+      "avg_out_tokens": 35.9,
+      "median_err_px": 59.9,
+      "mean_err_px": 258.4
+    },
+    {
+      "name": "Base Qwen3.5-9B (Single 1440p)",
+      "n": 24,
+      "acc": 0.6667,
+      "avg_latency_s": 2.14,
+      "avg_in_tokens": 3524.2,
+      "avg_out_tokens": 35.5,
+      "median_err_px": 17.8,
+      "mean_err_px": 170.2
+    },
+    {
+      "name": "Base Qwen3.5-9B (Single Native 4K)",
+      "n": 24,
+      "acc": 0.625,
+      "avg_latency_s": 2.39,
+      "avg_in_tokens": 4260.7,
+      "avg_out_tokens": 35.4,
+      "median_err_px": 15.5,
+      "mean_err_px": 168.2
+    },
+    {
+      "name": "Ours LoRA Soup (Single 720p)",
+      "n": 24,
+      "acc": 0.5,
+      "avg_latency_s": 1.354,
+      "avg_in_tokens": 948.2,
+      "avg_out_tokens": 34.7,
+      "median_err_px": 23.8,
+      "mean_err_px": 91.8
+    },
+    {
+      "name": "Ours LoRA Soup (Single 1440p)",
+      "n": 24,
+      "acc": 0.5,
+      "avg_latency_s": 2.098,
+      "avg_in_tokens": 3524.2,
+      "avg_out_tokens": 34.6,
+      "median_err_px": 20.5,
+      "mean_err_px": 72.2
+    },
+    {
+      "name": "Ours LoRA Soup + 2-Stage Zoom (720p)",
+      "n": 24,
+      "acc": 0.6667,
+      "avg_latency_s": 2.707,
+      "avg_in_tokens": 1844.3,
+      "avg_out_tokens": 69.7,
+      "median_err_px": 3.0,
+      "mean_err_px": 56.2
+    },
+    {
+      "name": "Ours LoRA Soup + 5-Scale Multi-Crop (1440p)",
+      "n": 24,
+      "acc": 0.7917,
+      "avg_latency_s": 7.406,
+      "avg_in_tokens": 6339.2,
+      "avg_out_tokens": 175.0,
+      "median_err_px": 3.2,
+      "mean_err_px": 52.1
+    }
+  ],
+  "per_sample": [
+    {
+      "idx": 207,
+      "app": "blender",
+      "ui_type": "icon",
+      "instr": "Make the x axis facing the screen.",
+      "res": [
+        2560,
+        1440
+      ],
+      "base720_hit": false,
+      "base720_err": 668.2,
+      "base4k_hit": false,
+      "base4k_err": 1483.9,
+      "ours_1pass_1440_hit": false,
+      "ours_2stage_hit": true,
+      "ours_2stage_err": 3.0,
+      "ours_mc5_hit": false,
+      "ours_mc5_err": 50.8
+    },
+    {
+      "idx": 212,
+      "app": "blender",
+      "ui_type": "icon",
+      "instr": "Add a new cone object to decorate the monkey.",
+      "res": [
+        2560,
+        1440
+      ],
+      "base720_hit": true,
+      "base720_err": 51.0,
+      "base4k_hit": true,
+      "base4k_err": 74.1,
+      "ours_1pass_1440_hit": false,
+      "ours_2stage_hit": false,
+      "ours_2stage_err": 85.4,
+      "ours_mc5_hit": true,
+      "ours_mc5_err": 2.2
+    },
+    {
+      "idx": 198,
+      "app": "blender",
+      "ui_type": "text",
+      "instr": "Select Object Mode to observe the object.",
+      "res": [
+        2560,
+        1440
+      ],
+      "base720_hit": true,
+      "base720_err": 26.1,
+      "base4k_hit": false,
+      "base4k_err": 17.8,
+      "ours_1pass_1440_hit": true,
+      "ours_2stage_hit": true,
+      "ours_2stage_err": 1.4,
+      "ours_mc5_hit": true,
+      "ours_mc5_err": 4.1
+    },
+    {
+      "idx": 247,
+      "app": "davinci",
+      "ui_type": "icon",
+      "instr": "linked selection",
+      "res": [
+        3456,
+        2234
+      ],
+      "base720_hit": false,
+      "base720_err": 1322.1,
+      "base4k_hit": false,
+      "base4k_err": 15.5,
+      "ours_1pass_1440_hit": true,
+      "ours_2stage_hit": true,
+      "ours_2stage_err": 4.6,
+      "ours_mc5_hit": true,
+      "ours_mc5_err": 4.1
+    },
+    {
+      "idx": 248,
+      "app": "davinci",
+      "ui_type": "icon",
+      "instr": "reset all node key",
+      "res": [
+        3456,
+        2234
+      ],
+      "base720_hit": false,
+      "base720_err": 57.0,
+      "base4k_hit": true,
+      "base4k_err": 5.3,
+      "ours_1pass_1440_hit": false,
+      "ours_2stage_hit": true,
+      "ours_2stage_err": 1.4,
+      "ours_mc5_hit": true,
+      "ours_mc5_err": 1.5
+    },
+    {
+      "idx": 249,
+      "app": "davinci",
+      "ui_type": "text",
+      "instr": "addtive dissolve",
+      "res": [
+        3456,
+        2234
+      ],
+      "base720_hit": false,
+      "base720_err": 52.9,
+      "base4k_hit": true,
+      "base4k_err": 5.9,
+      "ours_1pass_1440_hit": true,
+      "ours_2stage_hit": true,
+      "ours_2stage_err": 1.7,
+      "ours_mc5_hit": true,
+      "ours_mc5_err": 2.4
+    },
+    {
+      "idx": 292,
+      "app": "photoshop",
+      "ui_type": "icon",
+      "instr": "select gradient tool",
+      "res": [
+        2560,
+        1440
+      ],
+      "base720_hit": false,
+      "base720_err": 124.6,
+      "base4k_hit": true,
+      "base4k_err": 9.5,
+      "ours_1pass_1440_hit": false,
+      "ours_2stage_hit": true,
+      "ours_2stage_err": 1.1,
+      "ours_mc5_hit": true,
+      "ours_mc5_err": 0.6
+    },
+    {
+      "idx": 294,
+      "app": "photoshop",
+      "ui_type": "icon",
+      "instr": "select the moving tool",
+      "res": [
+        2560,
+        1440
+      ],
+      "base720_hit": false,
+      "base720_err": 172.6,
+      "base4k_hit": true,
+      "base4k_err": 6.7,
+      "ours_1pass_1440_hit": false,
+      "ours_2stage_hit": false,
+      "ours_2stage_err": 442.0,
+      "ours_mc5_hit": false,
+      "ours_mc5_err": 444.2
+    },
+    {
+      "idx": 291,
+      "app": "photoshop",
+      "ui_type": "text",
+      "instr": "change to shape mode",
+      "res": [
+        2560,
+        1440
+      ],
+      "base720_hit": true,
+      "base720_err": 15.5,
+      "base4k_hit": true,
+      "base4k_err": 6.1,
+      "ours_1pass_1440_hit": true,
+      "ours_2stage_hit": true,
+      "ours_2stage_err": 2.5,
+      "ours_mc5_hit": true,
+      "ours_mc5_err": 3.3
+    },
+    {
+      "idx": 342,
+      "app": "powerpoint",
+      "ui_type": "icon",
+      "instr": "Change the font color to yellow",
+      "res": [
+        2880,
+        1800
+      ],
+      "base720_hit": false,
+      "base720_err": 632.6,
+      "base4k_hit": false,
+      "base4k_err": 801.8,
+      "ours_1pass_1440_hit": false,
+      "ours_2stage_hit": false,
+      "ours_2stage_err": 10.0,
+      "ours_mc5_hit": true,
+      "ours_mc5_err": 3.2
+    },
+    {
+      "idx": 343,
+      "app": "powerpoint",
+      "ui_type": "icon",
+      "instr": "Und",
+      "res": [
+        2880,
+        1800
+      ],
+      "base720_hit": false,
+      "base720_err": 411.3,
+      "base4k_hit": false,
+      "base4k_err": 393.3,
+      "ours_1pass_1440_hit": false,
+      "ours_2stage_hit": false,
+      "ours_2stage_err": 417.1,
+      "ours_mc5_hit": false,
+      "ours_mc5_err": 417.9
+    },
+    {
+      "idx": 344,
+      "app": "powerpoint",
+      "ui_type": "text",
+      "instr": "Select objects",
+      "res": [
+        2880,
+        1800
+      ],
+      "base720_hit": false,
+      "base720_err": 30.6,
+      "base4k_hit": true,
+      "base4k_err": 5.1,
+      "ours_1pass_1440_hit": true,
+      "ours_2stage_hit": true,
+      "ours_2stage_err": 10.2,
+      "ours_mc5_hit": true,
+      "ours_mc5_err": 1.4
+    },
+    {
+      "idx": 3,
+      "app": "premiere",
+      "ui_type": "icon",
+      "instr": "enable text shadow",
+      "res": [
+        2560,
+        1440
+      ],
+      "base720_hit": false,
+      "base720_err": 16.0,
+      "base4k_hit": true,
+      "base4k_err": 5.9,
+      "ours_1pass_1440_hit": true,
+      "ours_2stage_hit": true,
+      "ours_2stage_err": 2.2,
+      "ours_mc5_hit": true,
+      "ours_mc5_err": 2.3
+    },
+    {
+      "idx": 4,
+      "app": "premiere",
+      "ui_type": "icon",
+      "instr": "add a keyframe on color distortion",
+      "res": [
+        2560,
+        1440
+      ],
+      "base720_hit": false,
+      "base720_err": 194.8,
+      "base4k_hit": false,
+      "base4k_err": 186.6,
+      "ours_1pass_1440_hit": false,
+      "ours_2stage_hit": false,
+      "ours_2stage_err": 188.2,
+      "ours_mc5_hit": false,
+      "ours_mc5_err": 190.2
+    },
+    {
+      "idx": 0,
+      "app": "premiere",
+      "ui_type": "text",
+      "instr": "adjust bottom crop for the selected track",
+      "res": [
+        2560,
+        1440
+      ],
+      "base720_hit": false,
+      "base720_err": 397.4,
+      "base4k_hit": false,
+      "base4k_err": 212.5,
+      "ours_1pass_1440_hit": false,
+      "ours_2stage_hit": false,
+      "ours_2stage_err": 21.0,
+      "ours_mc5_hit": true,
+      "ours_mc5_err": 8.3
+    },
+    {
+      "idx": 40,
+      "app": "quartus",
+      "ui_type": "icon",
+      "instr": "Feedback",
+      "res": [
+        2560,
+        1440
+      ],
+      "base720_hit": false,
+      "base720_err": 1636.8,
+      "base4k_hit": false,
+      "base4k_err": 471.5,
+      "ours_1pass_1440_hit": true,
+      "ours_2stage_hit": true,
+      "ours_2stage_err": 1.8,
+      "ours_mc5_hit": true,
+      "ours_mc5_err": 2.4
+    },
+    {
+      "idx": 41,
+      "app": "quartus",
+      "ui_type": "icon",
+      "instr": "use selection tool in toolbar of Quartus",
+      "res": [
+        1920,
+        1080
+      ],
+      "base720_hit": false,
+      "base720_err": 32.9,
+      "base4k_hit": true,
+      "base4k_err": 3.2,
+      "ours_1pass_1440_hit": true,
+      "ours_2stage_hit": true,
+      "ours_2stage_err": 2.0,
+      "ours_mc5_hit": true,
+      "ours_mc5_err": 1.7
+    },
+    {
+      "idx": 39,
+      "app": "quartus",
+      "ui_type": "text",
+      "instr": "Close All",
+      "res": [
+        2560,
+        1440
+      ],
+      "base720_hit": true,
+      "base720_err": 43.5,
+      "base4k_hit": true,
+      "base4k_err": 51.0,
+      "ours_1pass_1440_hit": true,
+      "ours_2stage_hit": true,
+      "ours_2stage_err": 1.8,
+      "ours_mc5_hit": true,
+      "ours_mc5_err": 1.2
+    },
+    {
+      "idx": 93,
+      "app": "solidworks",
+      "ui_type": "icon",
+      "instr": "Save",
+      "res": [
+        3840,
+        1080
+      ],
+      "base720_hit": false,
+      "base720_err": 90.6,
+      "base4k_hit": true,
+      "base4k_err": 5.5,
+      "ours_1pass_1440_hit": false,
+      "ours_2stage_hit": false,
+      "ours_2stage_err": 32.4,
+      "ours_mc5_hit": true,
+      "ours_mc5_err": 2.4
+    },
+    {
+      "idx": 96,
+      "app": "solidworks",
+      "ui_type": "icon",
+      "instr": "Draw a polygon",
+      "res": [
+        3840,
+        1080
+      ],
+      "base720_hit": false,
+      "base720_err": 140.6,
+      "base4k_hit": false,
+      "base4k_err": 226.5,
+      "ours_1pass_1440_hit": false,
+      "ours_2stage_hit": false,
+      "ours_2stage_err": 108.2,
+      "ours_mc5_hit": false,
+      "ours_mc5_err": 95.5
+    },
+    {
+      "idx": 84,
+      "app": "solidworks",
+      "ui_type": "text",
+      "instr": "Delete",
+      "res": [
+        3840,
+        1080
+      ],
+      "base720_hit": true,
+      "base720_err": 59.9,
+      "base4k_hit": true,
+      "base4k_err": 29.1,
+      "ours_1pass_1440_hit": true,
+      "ours_2stage_hit": true,
+      "ours_2stage_err": 1.7,
+      "ours_mc5_hit": true,
+      "ours_mc5_err": 2.1
+    },
+    {
+      "idx": 162,
+      "app": "stata",
+      "ui_type": "icon",
+      "instr": "refresh the page",
+      "res": [
+        2160,
+        1440
+      ],
+      "base720_hit": true,
+      "base720_err": 10.0,
+      "base4k_hit": true,
+      "base4k_err": 7.9,
+      "ours_1pass_1440_hit": true,
+      "ours_2stage_hit": true,
+      "ours_2stage_err": 2.9,
+      "ours_mc5_hit": true,
+      "ours_mc5_err": 3.6
+    },
+    {
+      "idx": 165,
+      "app": "stata",
+      "ui_type": "icon",
+      "instr": "open a new viewer in stata",
+      "res": [
+        2160,
+        1440
+      ],
+      "base720_hit": true,
+      "base720_err": 6.2,
+      "base4k_hit": true,
+      "base4k_err": 9.9,
+      "ours_1pass_1440_hit": false,
+      "ours_2stage_hit": true,
+      "ours_2stage_err": 2.6,
+      "ours_mc5_hit": true,
+      "ours_mc5_err": 0.8
+    },
+    {
+      "idx": 161,
+      "app": "stata",
+      "ui_type": "text",
+      "instr": "choose the \u201cgraph\u201d menu",
+      "res": [
+        2160,
+        1440
+      ],
+      "base720_hit": true,
+      "base720_err": 9.3,
+      "base4k_hit": true,
+      "base4k_err": 1.7,
+      "ours_1pass_1440_hit": true,
+      "ours_2stage_hit": true,
+      "ours_2stage_err": 3.0,
+      "ours_mc5_hit": true,
+      "ours_mc5_err": 3.8
+    }
+  ],
+  "saved_images": [
+    "compare_3_davinci.png",
+    "compare_4_davinci.png",
+    "compare_5_davinci.png",
+    "compare_6_photoshop.png"
+  ]
+}

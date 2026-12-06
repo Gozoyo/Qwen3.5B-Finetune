@@ -1,0 +1,21 @@
+{
+  "screenspot_zoom": {
+    "benchmark": "ScreenSpot-Pro (Zoom-in)",
+    "num_samples": 50,
+    "crop_fraction": 0.25,
+    "stage1_accuracy": 0.24,
+    "zoom_accuracy": 0.18,
+    "net_gain": -0.06,
+    "recovered_by_zoom": 4,
+    "broken_by_zoom": 7,
+    "avg_latency_sec": 28.619,
+    "stage1_by_ui_type": {
+      "icon": 0.04,
+      "text": 0.44
+    },
+    "zoom_by_ui_type": {
+      "icon": 0.12,
+      "text": 0.24
+    }
+  }
+}

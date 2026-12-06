@@ -1,0 +1,20 @@
+{
+  "screenspot": {
+    "benchmark": "ScreenSpot-Pro",
+    "num_samples": 250,
+    "max_pixels": 921600,
+    "grounding_accuracy": 0.252,
+    "unparsed_count": 0,
+    "avg_latency_sec": 1.508,
+    "by_ui_type": {
+      "icon": 0.1495,
+      "text": 0.3287
+    },
+    "by_group": {
+      "CAD": 0.1429,
+      "Creative": 0.2747,
+      "Dev": 0.3111,
+      "Scientific": 0.3514
+    }
+  }
+}

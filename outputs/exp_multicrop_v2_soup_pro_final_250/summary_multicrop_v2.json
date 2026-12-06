@@ -1,0 +1,21 @@
+{
+  "num_samples": 250,
+  "global_max_pixels": 3686400,
+  "stage1_acc": 0.636,
+  "stage2w_055_acc": 0.684,
+  "stage2a_040_acc": 0.664,
+  "stage2b_028_acc": 0.652,
+  "stage3_022_acc": 0.664,
+  "medoid_acc": 0.704,
+  "cluster_consensus_acc": 0.696,
+  "consensus_by_ui_type": {
+    "icon": 0.5607,
+    "text": 0.7972
+  },
+  "consensus_by_group": {
+    "CAD": 0.8182,
+    "Creative": 0.6374,
+    "Dev": 0.6667,
+    "Scientific": 0.6216
+  }
+}

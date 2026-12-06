@@ -1,0 +1,14 @@
+{
+  "num_samples": 250,
+  "global_max_pixels": 3686400,
+  "stage1_acc": 0.616,
+  "stage2a_045_acc": 0.628,
+  "stage2b_030_acc": 0.624,
+  "stage3_018_acc": 0.58,
+  "medoid_acc": 0.648,
+  "cluster_weighted_acc": 0.616,
+  "weighted_by_ui_type": {
+    "icon": 0.3925,
+    "text": 0.7832
+  }
+}

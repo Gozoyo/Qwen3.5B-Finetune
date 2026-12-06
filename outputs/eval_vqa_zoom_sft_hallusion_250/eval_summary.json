@@ -1,0 +1,26 @@
+{
+  "adapter_path": "models/checkpoints/qwen35_9b_vqa_zoom_sft/best_adapter",
+  "second_adapter_path": null,
+  "use_zoom": true,
+  "hallusion": {
+    "benchmark": "HallusionBench (Zoom-in)",
+    "num_samples": 250,
+    "crop_fraction": 0.5,
+    "accuracy": 0.74,
+    "avg_latency_sec": 1.983,
+    "by_category": {
+      "VD": 0.6755,
+      "VS": 0.8384
+    },
+    "by_subcategory": {
+      "chart": 0.8947,
+      "figure": 0.7917,
+      "illusion": 0.5263,
+      "map": 0.7333,
+      "math": 0.6818,
+      "ocr": 0.871,
+      "table": 0.8485,
+      "video": 0.6327
+    }
+  }
+}

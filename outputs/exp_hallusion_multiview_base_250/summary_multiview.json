@@ -1,0 +1,27 @@
+{
+  "num_samples": 250,
+  "single_acc": 0.76,
+  "pair_zoom_acc": 0.8,
+  "crop_only_acc": 0.736,
+  "highres_2k_acc": 0.764,
+  "multiview_vcd_acc": {
+    "0.0": 0.772,
+    "0.1": 0.776,
+    "0.15": 0.78,
+    "0.2": 0.776
+  },
+  "multiview_010_by_cat": {
+    "VD": 0.7285,
+    "VS": 0.8485
+  },
+  "multiview_010_by_sub": {
+    "chart": 0.8421,
+    "figure": 0.875,
+    "illusion": 0.5789,
+    "map": 0.8,
+    "math": 0.7727,
+    "ocr": 0.8387,
+    "table": 0.9091,
+    "video": 0.6939
+  }
+}
