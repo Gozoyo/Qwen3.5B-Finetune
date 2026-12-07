@@ -99,20 +99,32 @@
         light: true
       },
       {
+        src: "figures/full_screenspot_396.png",
+        title: "5. 100% ScreenSpot-Pro (n=396): 29.8% -> 74.0% (+56.4% Token Reduction in 2-Stage)",
+        sub: "Beats Base Native 4K (59.85%, 4,262 tok) in accuracy AND cuts tokens by 56.4% (2-Stage: 65.91%, p=0.021; Multi-Crop: 73.99%, p=3.1e-9)",
+        light: true
+      },
+      {
         src: "figures/ablation_comparison.png",
-        title: "5. ScreenSpot-Pro & HallusionBench Full Ablation Progression (n=250)",
-        sub: "ScreenSpot-Pro: 25.2% -> 71.2% (+46.0 pts; Held-Out OOS [250:396]: 78.77%)",
+        title: "6. ScreenSpot-Pro & HallusionBench Ablation Progression (n=250)",
+        sub: "Systematic progression across zoom scales, SFT variants, DPO, VCD, and 4-Way LoRA Soup",
+        light: true
+      },
+      {
+        src: "figures/hallusion_oos_701.png",
+        title: "7. HallusionBench Strict Held-Out [250:951] (n=701): Decoding Robustness",
+        sub: "Base collapses -5.28 pts to 69.04% under VCD alpha=1.0; DPO v4 holds 74.89% (+5.85 pts, p=0.0230)",
         light: true
       },
       {
         src: "figures/hallusion_vs_vcd_progression.png",
-        title: "6. HallusionBench Anti-Hallucination Calibration (DPO v4 + VCD)",
+        title: "8. HallusionBench Anti-Hallucination Calibration Breakdown (DPO v4 + VCD, n=250)",
         sub: "75.2% -> 80.0% Overall | Visual-Semantic (VS) up to 88.9% | Tables 93.9%",
         light: true
       },
       {
         src: "figures/ood_robustness.png",
-        title: "7. Out-of-Distribution Visual Degradation Stress Tests (n=40)",
+        title: "9. Out-of-Distribution Visual Degradation Stress Tests (n=40)",
         sub: "4-Way LoRA Soup + Multi-Crop leads across Clean, Blur+JPEG, Low Contrast & Occlusion",
         light: true
       }

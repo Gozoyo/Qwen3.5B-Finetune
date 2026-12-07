@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import statistics
 import time
 from collections import defaultdict
 from pathlib import Path
@@ -32,6 +33,22 @@ from zoom_pipeline import (
 )
 
 
+def _count_vis_tokens(processor: Any, img: Any, prompt: str, max_pixels: int | None) -> int:
+    """Count exact input tokens (vision + text) for a single VLM call."""
+    use_img = img
+    if max_pixels is not None and img.size[0] * img.size[1] > max_pixels:
+        sc = (max_pixels / (img.size[0] * img.size[1])) ** 0.5
+        use_img = img.resize((max(32, int(img.size[0] * sc)), max(32, int(img.size[1] * sc))))
+    txt = processor.apply_chat_template(
+        [{"role": "user", "content": [{"type": "image", "image": use_img}, {"type": "text", "text": prompt}]}],
+        tokenize=False,
+        add_generation_prompt=True,
+        enable_thinking=False,
+    )
+    inp = processor(text=[txt], images=[use_img], padding=True, return_tensors="pt")
+    return int(inp["input_ids"].shape[1])
+
+
 def eval_oos_screenspot(
     processor: Any,
     model: Any,
@@ -40,6 +57,7 @@ def eval_oos_screenspot(
     start_idx: int = 250,
     end_idx: int = 396,
     mode: str = "multicrop",
+    single_max_pixels: int = 1280 * 720,
 ) -> dict[str, Any]:
     """Evaluate UI grounding on held-out ScreenSpot-Pro indices [start_idx, end_idx)."""
     full_ds = load_screenspot_parquets(data_dir)
@@ -50,6 +68,8 @@ def eval_oos_screenspot(
 
     hits = 0
     latencies: list[float] = []
+    in_tokens: list[int] = []
+    err_dists: list[float] = []
     by_ui: dict[str, list[int]] = defaultdict(list)
     by_app: dict[str, list[int]] = defaultdict(list)
     by_group: dict[str, list[int]] = defaultdict(list)
@@ -59,6 +79,7 @@ def eval_oos_screenspot(
         row = ds[i]
         img = row["image"].convert("RGB")
         x1, y1, x2, y2 = row["bbox"]
+        gx, gy = (x1 + x2) / 2.0, (y1 + y2) / 2.0
         prompt = (
             f"Locate the UI element described as: '{row['instruction']}'.\n"
             "Respond ONLY with normalized coordinates in the [0, 1000] range as JSON: "
@@ -68,14 +89,25 @@ def eval_oos_screenspot(
         if mode == "multicrop":
             res = multicrop_ground_ui(processor, model, img, row["instruction"])
             pt = res.final_point_px
+            w_img, h_img = img.size
+            tok = _count_vis_tokens(processor, img, prompt, 2560 * 1440)
+            for frac, mpx in ((0.55, 1920 * 1080), (0.40, 1920 * 1080), (0.28, None), (0.22, None)):
+                cb = compute_crop_box(w_img, h_img, res.stage1_point_px, None, crop_fraction=frac, min_crop_px=384)
+                tok += _count_vis_tokens(processor, img.crop(cb), prompt, mpx)
         elif mode == "zoom":
-            res = zoom_ground_ui(processor, model, img, row["instruction"], crop_fraction=0.45)
+            res = zoom_ground_ui(processor, model, img, row["instruction"], crop_fraction=0.45, global_max_pixels=single_max_pixels)
             pt = res.final_point_px
+            tok = _count_vis_tokens(processor, img, prompt, single_max_pixels) + _count_vis_tokens(processor, img.crop(res.crop_box_px), prompt, None)
         else:
-            raw, _ = run_inference(processor, model, img, prompt, max_new_tokens=48, max_pixels=1280 * 720)
+            tok = _count_vis_tokens(processor, img, prompt, single_max_pixels)
+            raw, _ = run_inference(processor, model, img, prompt, max_new_tokens=48, max_pixels=single_max_pixels)
             pt = parse_point_norm1000(raw, *img.size)
         dt = time.perf_counter() - t0
         latencies.append(dt)
+        in_tokens.append(tok)
+        dist = ((pt[0] - gx) ** 2 + (pt[1] - gy) ** 2) ** 0.5 if pt is not None else None
+        if dist is not None:
+            err_dists.append(dist)
 
         ok = int(pt is not None and x1 <= pt[0] <= x2 and y1 <= pt[1] <= y2)
         hits += ok
@@ -89,18 +121,26 @@ def eval_oos_screenspot(
                 "group": row.get("group", ""),
                 "ui_type": row.get("ui_type", ""),
                 "hit": bool(ok),
+                "center_dist_px": round(dist, 2) if dist is not None else None,
+                "in_tokens": tok,
+                "latency_sec": round(dt, 3),
                 "pred_pt": [round(pt[0], 1), round(pt[1], 1)] if pt else None,
                 "gt_bbox": [float(v) for v in (x1, y1, x2, y2)],
             }
         )
 
+    med_err = statistics.median(err_dists) if err_dists else None
     summary = {
         "benchmark": "ScreenSpot-Pro (Out-of-Sample)",
         "slice": f"[{start_idx}:{hi}]",
         "mode": mode,
+        "single_max_pixels": single_max_pixels,
         "num_samples": n,
         "accuracy": round(hits / max(1, n), 4),
         "avg_latency_sec": round(sum(latencies) / max(1, len(latencies)), 3),
+        "avg_in_tokens": round(sum(in_tokens) / max(1, len(in_tokens)), 1),
+        "median_err_px": round(med_err, 2) if med_err is not None else None,
+        "mean_err_px": round(sum(err_dists) / len(err_dists), 2) if err_dists else None,
         "by_ui_type": {k: round(sum(v) / len(v), 4) for k, v in sorted(by_ui.items())},
         "by_application": {k: round(sum(v) / len(v), 4) for k, v in sorted(by_app.items())},
         "by_group": {k: round(sum(v) / len(v), 4) for k, v in sorted(by_group.items())},
@@ -135,6 +175,7 @@ def eval_oos_hallusion(
     by_cat_single: dict[str, list[int]] = defaultdict(list)
     by_cat_pair020: dict[str, list[int]] = defaultdict(list)
     by_cat_fused10: dict[str, list[int]] = defaultdict(list)
+    hb_records: list[dict[str, Any]] = []
 
     for i in tqdm(range(n), desc=f"OOS-Hallusion[{start_idx}:{hi}]-{mode}"):
         row = ds[i]
@@ -200,6 +241,19 @@ def eval_oos_hallusion(
                 by_cat_pair020[row["category"]].append(ok_p)
             if a == 1.0:
                 by_cat_fused10[row["category"]].append(ok_f)
+        hb_records.append(
+            {
+                "shuffled_idx": start_idx + i,
+                "category": row["category"],
+                "subcategory": row["subcategory"],
+                "gt": gt,
+                "single_hit": bool(ok_s),
+                "pair00_hit": bool(("1" if d_pair >= 0 else "0") == gt),
+                "pair02_hit": bool(("1" if (d_pair - 0.2 * d_prior) >= 0 else "0") == gt),
+                "fused00_hit": bool(("1" if d_fused >= 0 else "0") == gt),
+                "fused10_hit": bool(("1" if (d_fused - 1.0 * d_prior) >= 0 else "0") == gt),
+            }
+        )
 
     if mode == "single":
         summary = {
@@ -223,6 +277,8 @@ def eval_oos_hallusion(
             "pair_020_by_cat": {k: round(sum(v) / len(v), 4) for k, v in sorted(by_cat_pair020.items())},
             "fused_100_by_cat": {k: round(sum(v) / len(v), 4) for k, v in sorted(by_cat_fused10.items())},
         }
+    if hb_records:
+        (out_dir / "oos_records.jsonl").write_text("\n".join(json.dumps(r) for r in hb_records), encoding="utf-8")
     (out_dir / "oos_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps(summary, indent=2))
     return summary
@@ -240,6 +296,7 @@ def main() -> None:
     parser.add_argument("--out_dir", type=str, required=True)
     parser.add_argument("--start_idx", type=int, default=250)
     parser.add_argument("--end_idx", type=int, default=550)
+    parser.add_argument("--single_max_pixels", type=int, default=1280 * 720)
     args = parser.parse_args()
 
     if args.soup_adapters:
@@ -256,6 +313,7 @@ def main() -> None:
             start_idx=args.start_idx,
             end_idx=args.end_idx,
             mode=args.mode,
+            single_max_pixels=args.single_max_pixels,
         )
     else:
         eval_oos_hallusion(

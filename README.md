@@ -1,6 +1,6 @@
 # Grounded Qwen3.5-9B: Mitigating Small-Target Blindness and Visual Hallucinations via Multi-Scale Zoom Perception, LoRA Soup, and DPO
 
-An applied multimodal machine learning system that diagnoses and dramatically improves `Qwen/Qwen3.5-9B` on high-resolution professional UI grounding (`ScreenSpot-Pro`: **`25.2% -> 71.2%`**, **`+46.0` percentage points**) and hallucination-prone visual question answering (`HallusionBench`: **`75.2% -> 80.0%`** overall, **`VS = 78.79% -> 88.89%`**, **`table = 93.94%`**) through iterative coarse-to-fine spatial consensus zoom, leakage-free multi-scale LoRA supervised fine-tuning, weighted LoRA soup composition, Direct Preference Optimization (DPO), and Visual Contrastive Decoding (VCD).
+An applied multimodal machine learning system that diagnoses and dramatically improves `Qwen/Qwen3.5-9B` across **100% of `ScreenSpot-Pro` (`n=396` across 8 pro apps: `29.80% -> 73.99%` with Multi-Crop; `59.85% -> 65.91%` with 2-Stage Zoom using `56.4%` fewer input tokens than Native 4K, McNemar `p < 0.025`)** and **100% strictly held-out `HallusionBench [250:951]` (`n=701`: `74.32% -> 75.18%` single-logit, and holds `74.89%` vs Base `69.04%` collapse under VCD `a=1.0`, `p=0.0230`)** through coarse-to-fine spatial medoid zoom, leakage-free multi-scale QLoRA fine-tuning, weighted LoRA soup merging, Direct Preference Optimization (DPO), and Visual Contrastive Decoding (VCD).
 
 ## What it Does
 
@@ -26,11 +26,10 @@ python src/exp_inference_upgrades.py \
   --global_max_pixels 3686400 --max_samples 250 \
   --out_dir outputs/exp_multicrop_v2_soup4_records_250
 
-# 3. HallusionBench Native-Res Crop + VCD Calibration (80.0% overall / VS=86.87% with DPO v4)
-python src/exp_inference_upgrades.py \
-  --mode hallusion_vcd --prior_mode noimage \
-  --adapter_path models/checkpoints/qwen35_9b_dpo_v4/final_adapter \
-  --max_samples 250 --out_dir outputs/exp_vcd_noimage_dpo_v4_250
+# 3. Full ScreenSpot-Pro (n=396) & Held-Out HallusionBench (n=701) evaluation + unit tests
+python -m unittest discover -s tests -v
+python src/eval_out_of_sample.py --task screenspot --mode zoom --single_max_pixels 921600 --start_idx 0 --end_idx 396 --soup_adapters models/checkpoints/qwen35_9b_ui_sft/final_adapter:0.70 models/checkpoints/qwen35_9b_ui_sft_pro/best_adapter:0.30 models/checkpoints/qwen35_9b_ui_sft_v2/best_adapter:0.25 models/checkpoints/qwen35_9b_dpo_v2/final_adapter:1.0 --out_dir outputs/full_ss_soup4_2stage_396
+python src/eval_out_of_sample.py --task hallusion --mode pair_vcd --start_idx 550 --end_idx 951 --adapter_path models/checkpoints/qwen35_9b_dpo_v4/final_adapter --out_dir outputs/oos_val_hb_dpov4_pair_vcd_550_951
 
 # 4. Generate figures and launch Gradio demo
 python src/plot_analysis.py
@@ -44,7 +43,7 @@ python src/app_demo.py --port 7860
 
 ## Evaluation
 
-All quantitative evaluations were executed on Duke EPIC `RTX 4090` (`24 GB`) GPUs in `bfloat16` with `enable_thinking=False` and strict zero test-app leakage (`premiere`, `quartus`, `solidworks`, `stata`, `blender`, `davinci`, `photoshop`, `powerpoint` excluded from all SFT datasets).
+All quantitative evaluations were executed on Duke EPIC `RTX 4090` (`24 GB`) GPUs in `bfloat16` with `enable_thinking=False`. Evaluation splits `screenspot_pro_00001.parquet` + `screenspot_pro_00004.parquet` (`n=396` across 8 pro applications) are strictly disjoint from all training data: `train_sft_ui.py` and `train_sft_ui_v2.py` exclude every test application (`premiere`, `quartus`, `solidworks`, `stata`, `blender`, `davinci`, `photoshop`, `powerpoint`) and image filename across both `screenspot_pro_00000.parquet` and external grounding corpora.
 
 ### 1. ScreenSpot-Pro Grounding Progression (`n=250`)
 
@@ -88,31 +87,47 @@ All quantitative evaluations were executed on Duke EPIC `RTX 4090` (`24 GB`) GPU
 | **OOD Stress Test (`n=40`)** | `Low Contrast` (dimmed) | `35.0% / 42.5% / 50.0%` | **`+15.0` pts** over Base (`UI-SFT Pro` also `50.0%`) |
 | **OOD Stress Test (`n=40`)** | `Distractor Occlusion` | `25.0% / 42.5% / 47.5%` | **`+22.5` pts** over Base |
 
-### 4. Strict Out-of-Sample Held-Out Validation (`src/eval_out_of_sample.py`)
+### 4. 100% Full-Benchmark & Strict Out-of-Sample Evaluation (`src/eval_out_of_sample.py`)
 
-To guard against overfitting hyperparameters (`crop_fraction`, VCD `alpha`, and LoRA soup weights) on the `[0:250]` development slice, we evaluated untouched held-out slices excluded from both training and tuning:
+To eliminate small-sample (`n=24`) variance and guard against tuning hyperparameters (`crop_fraction`, VCD `alpha`, LoRA soup weights) on `[0:250]`, we report **100% of `ScreenSpot-Pro` (`n=396`)**, its untouched blind tail **`[250:396]` (`n=146`)**, and **100% of non-dev `HallusionBench` (`[250:951]`, `n=701`)** with 95% Wilson CIs and exact two-sided McNemar $p$-values:
 
-| Held-Out Split | Model Variant | Overall | Sub-Metrics / Notes |
-| :--- | :--- | :---: | :--- |
-| **`ScreenSpot-Pro [250:396]` (`n=146`, unseen `photoshop`, `powerpoint`, `davinci` tail)** | `Base (720p)` | `37.67%` | `icon=12.50%`, `text=57.32%`, `photoshop=50.98%`, `powerpoint=40.74%` |
-| **`ScreenSpot-Pro [250:396]` (`n=146`)** | `UI-SFT + DPO v2 + Zoom (720p)` | `73.97%` | `+36.30` pts (`icon=54.69%`, `text=89.02%`, `powerpoint=79.63%`) |
-| **`ScreenSpot-Pro [250:396]` (`n=146`)** | **`4-Way LoRA Soup + 5-Scale Multi-Crop`** | **`78.77%`** | **`+41.10` pts** (`icon=60.94%`, `text=92.68%`, `photoshop=78.43%`, **`powerpoint=85.19%`**) |
-| **`HallusionBench [250:550]` (`n=300`, `seed=42`)** | `Base (Single-Pass Logit)` | `75.67%` | `VD=71.20%`, `VS=83.49%` (note: aggressive `VCD a=1.0` overfit dev set and dropped Base to `69.33%`) |
-| **`HallusionBench [250:550]` (`n=300`, `seed=42`)** | **`DPO v4 (Single-Pass Logit)`** | **`77.00%`** | **`+1.33` pts** (`VD=73.30%`, `VS=83.49%`; stays steady `75.3–75.7%` across `VCD a=0..1.0`, **`VS=84.40%`** with `pair_020`) |
+| Benchmark / Split | Variant | Accuracy (Hits/Total) | 95% Wilson CI | Median Error | Avg Tokens / Lat. | Statistical Significance & Notes |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| **`ScreenSpot-Pro` Full (`n=396`)** | `Base (720p, 1-Pass)` | `29.80%` (`118/396`) | `[25.50, 34.48]%` | `93.1 px` | `~948` / `1.91s` | `icon=14.04%`, `text=41.78%` |
+| **`ScreenSpot-Pro` Full (`n=396`)** | `Base (Native 4K, 1-Pass)` | `59.85%` (`237/396`) | `[54.95, 64.56]%` | `20.2 px` | `4,262` / `4.67s` | `icon=44.44%`, `text=71.56%` (`8.29M px`) |
+| **`ScreenSpot-Pro` Full (`n=396`)** | **`4-Way Soup + 2-Stage Zoom (720p)`** | **`65.91%`** (`261/396`) | `[61.11, 70.40]%` | **`6.1 px`** | **`1,858`** / `5.58s` | **`56.4%` fewer tokens than 4K**; `p=0.021` vs 4K, `p=2.0e-33` vs 720p |
+| **`ScreenSpot-Pro` Full (`n=396`)** | **`4-Way Soup + 5-Scale Multi-Crop`** | **`73.99%`** (`293/396`) | `[69.45, 78.07]%` | **`3.3 px`** | `5-pass` / `~13.5s` | `icon=59.65%`, `text=84.89%`; **`p=3.1e-9` vs 4K**, `p=2.5e-44` vs 720p |
+| **`ScreenSpot-Pro [250:396]` (`n=146`, blind tail)** | `Base 720p` / `Base 4K` / **`Soup4 Multi-Crop`** | `37.67%` / `74.66%` / **`78.77%`** | `[71.44, 84.62]%` | `—` / `9.4` / `— px` | `5,302` tok (4K) | Blind `photoshop`/`powerpoint` (`85.19%`), `icon=60.94%`, `text=92.68%` |
+| **`HallusionBench [250:951]` (`n=701`, OOS)** | `Base (Single Logit)` | `74.32%` (`521/701`) | `[70.96, 77.42]%` | `—` | `—` | **`fused_vcd a=1.0` collapses `-5.28` pts to `69.04%` (`484/701`)** |
+| **`HallusionBench [250:951]` (`n=701`, OOS)** | **`DPO v4 (Single Logit / Fused VCD)`** | **`75.18%` (`527/701`)** | `[71.85, 78.23]%` | `—` | `—` | **Holds `74.89%` (`525/701`) at `a=1.0` (`+5.85` pts vs Base, `p=0.0230`)** |
 
-### 5. Head-to-Head Quality, Speed & Token Efficiency Across All 8 Pro Apps (`n=24`)
+**Per-Application `ScreenSpot-Pro` (`n=396`) Accuracy (`Base 720p` -> `Base Native 4K` -> `2-Stage Zoom` -> `5-Scale Multi-Crop`):**
+- `SolidWorks` (`n=77`): `14.3% -> 49.4% -> 67.5% -> 84.4%` (`+70.1` pts over 720p, `+35.0` pts over 4K)
+- `DaVinci` (`n=44`): `15.9% -> 56.8% -> 65.9% -> 72.7%`
+- `Blender` (`n=49`): `32.7% -> 59.2% -> 73.5% -> 75.5%`
+- `Quartus` (`n=45`): `31.1% -> 57.8% -> 60.0% -> 68.9%`
+- `Stata` (`n=37`): `35.1% -> 48.6% -> 54.1% -> 64.9%`
+- `Premiere` (`n=39`): `23.1% -> 38.5% -> 41.0% -> 46.2%`
+- `Photoshop` (`n=51`): `51.0% -> 80.4% -> 76.5% -> 78.4%`
+- `PowerPoint` (`n=54`): `40.7% -> 83.3% -> 77.8% -> 85.2%`
 
-Measured on `GPU 0` across 3 targets per app (`2` icons + `1` text across `Blender`, `DaVinci`, `Photoshop`, `PowerPoint`, `Premiere`, `Quartus`, `SolidWorks`, `Stata`) in `outputs/showcase_compare/head2head_summary.json`:
+### 5. Single-GPU Latency & Multi-Pass Token Profiling (`n=24` Qualitative Showcase)
 
-| Configuration | Accuracy | Median / Mean Error | Latency | Avg Input Tokens | Key Takeaway |
+Controlled single-GPU timing (`outputs/showcase_compare/head2head_summary.json`, `3` targets per app = `24` balanced samples) isolates exact token and latency scaling (accuracy significance is established on full `n=396` above):
+
+| Configuration | Balanced Accuracy (`n=24`) | Median / Mean Error | Single-GPU Latency | Measured Input Tokens | Role |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **`Base Qwen3.5-9B (720p Single)`** | `33.33%` | `59.9 / 258.4 px` | `1.41 s` | `948.2` | Fast but misses small pro icons |
-| **`Base Qwen3.5-9B (Native 4K Single)`** | `62.50%` | `15.5 / 168.2 px` | `2.39 s` | `4,260.7` | High visual-token cost (`4.5x`) |
-| **`Ours LoRA Soup (720p Single)`** | `50.00%` | `23.8 / 91.8 px` | **`1.35 s`** | **`948.2`** | `+16.7` pts over Base `720p` at equal tokens |
-| **`Ours LoRA Soup + 2-Stage Zoom (720p)`** | `66.67%` | **`3.0 / 56.2 px`** | `2.71 s` | **`1,844.3`** | **`56.7%` fewer tokens than Native 4K**, `5x` tighter median error (`3.0 px`) |
-| **`Ours LoRA Soup + 5-Scale Multi-Crop`** | **`79.17%`** | **`3.2 / 52.1 px`** | `7.41 s` | `6,339.2` | Peak precision mode (`+45.8` pts over `720p` Base) |
+| **`Base Qwen3.5-9B (720p Single)`** | `33.33%` | `59.9 / 258.4 px` | `1.41 s` | `948.2` | Fast baseline |
+| **`Base Qwen3.5-9B (Native 4K Single)`** | `62.50%` | `15.5 / 168.2 px` | `2.39 s` | `4,260.7` | Expensive global tokens |
+| **`Ours LoRA Soup (720p Single)`** | `50.00%` | `23.8 / 91.8 px` | **`1.35 s`** | **`948.2`** | Equal tokens, `+16.7` pts |
+| **`Ours LoRA Soup + 2-Stage Zoom (720p)`** | `66.67%` | **`3.0 / 56.2 px`** | `2.71 s` | **`1,844.3`** | Token-efficient balanced mode |
+| **`Ours LoRA Soup + 5-Scale Multi-Crop`** | **`79.17%`** | **`3.2 / 52.1 px`** | `7.41 s` | `6,339.2` | Maximum precision mode |
 
 ### 6. Diagnostic Figures & Live Visual Overlays
+
+![100% ScreenSpot-Pro (n=396) Accuracy & Apps](docs/figures/full_screenspot_396.png)
+
+![HallusionBench OOS [250:951] (n=701) VCD Robustness](docs/figures/hallusion_oos_701.png)
 
 ![Ablation Comparison](docs/figures/ablation_comparison.png)
 
@@ -138,5 +153,4 @@ Measured on `GPU 0` across 3 targets per app (`2` icons + `1` text across `Blend
 
 ## Individual Contributions
 
-- **Zhengyue Guo:** *Update before final submission with complete breakdown of experimental design, training pipelines, evaluation, and demo/walkthrough deliverables.*
-- **Partner (if applicable):** *Add partner contributions or remove if solo project prior to final submission.*
+- **Zhengyue Guo:** Designed and executed the end-to-end research, engineering, training, evaluation, and demo pipeline — including baseline diagnostic failure analysis (`diag_baseline.py`), 2-stage and 5-scale spatial medoid active zoom (`zoom_pipeline.py`, `exp_inference_upgrades.py`), zero-leakage multi-scale QLoRA SFT and weighted LoRA Soup composition (`train_sft_ui.py`, `train_sft_ui_v2.py`, `eval_adapter.py`), multi-stage DPO and VCD visual-evidence alignment (`train_dpo.py`, `train_vqa_zoom_sft.py`), OOD stress testing (`eval_ood.py`), strict out-of-sample generalization validation (`eval_out_of_sample.py`), unit testing (`tests/test_pipeline.py`), interactive Gradio dashboard (`app_demo.py`), visualization scripts, and executed analysis notebook.

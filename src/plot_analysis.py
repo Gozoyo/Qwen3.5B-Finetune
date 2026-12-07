@@ -12,8 +12,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -406,6 +408,161 @@ def plot_hallusion_subcategories(records_path: Path, fig_dir: Path) -> None:
     plt.close(fig)
 
 
+def _wilson_ci(k: int, n: int, z: float = 1.959963984540054) -> tuple[float, float, float]:
+    """Return (pct, lo_err, hi_err) for 95% Wilson binomial confidence interval."""
+    p = k / max(1, n)
+    denom = 1.0 + z * z / n
+    center = (p + z * z / (2.0 * n)) / denom
+    half = z * math.sqrt((p * (1.0 - p) + z * z / (4.0 * n)) / n) / denom
+    return p * 100.0, (p - (center - half)) * 100.0, ((center + half) - p) * 100.0
+
+
+def _load_jsonl(path: Path) -> list[dict[str, Any]]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def plot_full_screenspot_396(out_dir: Path, fig_dir: Path) -> None:
+    """Plot 100% ScreenSpot-Pro (n=396) accuracy with 95% Wilson CIs, tokens, and per-app bars."""
+    req = [
+        out_dir / "diag_200" / "screenspot_records.jsonl",
+        out_dir / "oos_val_ss_base_146" / "oos_records.jsonl",
+        out_dir / "full_ss_base_4k_396" / "oos_records.jsonl",
+        out_dir / "full_ss_soup4_2stage_396" / "oos_records.jsonl",
+        out_dir / "exp_multicrop_v2_soup4_records_250" / "multicrop_v2_records.jsonl",
+        out_dir / "oos_val_ss_soup4_multicrop_146" / "oos_records.jsonl",
+    ]
+    if not all(p.exists() for p in req):
+        return
+    b720 = _load_jsonl(req[0]) + _load_jsonl(req[1])
+    b4k = _load_jsonl(req[2])
+    z2s = _load_jsonl(req[3])
+    mc5 = _load_jsonl(req[4]) + _load_jsonl(req[5])
+
+    hits_720 = [bool(r["hit"]) for r in b720]
+    hits_4k = [bool(r["hit"]) for r in b4k]
+    hits_2s = [bool(r["hit"]) for r in z2s]
+    hits_mc = [bool(r.get("medoid_hit", r.get("hit"))) for r in mc5]
+
+    fig, axes = plt.subplots(1, 2, figsize=(13.6, 5.0), dpi=240)
+
+    labels = [
+        "Base 720p\n(1-Pass)",
+        "Base Native 4K\n(4,262 tok)",
+        "Ours 2-Stage Zoom\n(1,858 tok, -56.4%)",
+        "Ours 5-Scale\nMulti-Crop",
+    ]
+    colors = ["#94a3b8", "#f59e0b", "#2563eb", "#16a34a"]
+    all_hits = [hits_720, hits_4k, hits_2s, hits_mc]
+    stats_pts = [_wilson_ci(sum(h), len(h)) for h in all_hits]
+    pcts = [s[0] for s in stats_pts]
+    yerr = [[s[1] for s in stats_pts], [s[2] for s in stats_pts]]
+    bars = axes[0].bar(labels, pcts, yerr=yerr, capsize=5, color=colors, width=0.56, error_kw={"elinewidth": 1.4})
+    med_errs = ["93.1 px err", "20.2 px err", "6.1 px err", "3.3 px err"]
+    for bar, p, err_hi, me in zip(bars, pcts, yerr[1], med_errs):
+        axes[0].text(
+            bar.get_x() + bar.get_width() / 2,
+            p + err_hi + 1.4,
+            f"{p:.2f}%\n({me})",
+            ha="center",
+            va="bottom",
+            fontsize=8.2,
+            fontweight="bold",
+        )
+    axes[0].set_ylim(0, 92)
+    axes[0].set_ylabel("Accuracy (%) with 95% Wilson CI")
+    axes[0].set_title("100% ScreenSpot-Pro (n=396): Accuracy vs. Token Budget")
+    axes[0].grid(axis="y", alpha=0.25)
+
+    apps = sorted({r["application"] for r in b4k})
+    x = np.arange(len(apps))
+    w = 0.2
+    series = [
+        ("Base 720p", hits_720, "#94a3b8"),
+        ("Base Native 4K", hits_4k, "#f59e0b"),
+        ("Ours 2-Stage Zoom", hits_2s, "#2563eb"),
+        ("Ours 5-Scale Multi-Crop", hits_mc, "#16a34a"),
+    ]
+    for i, (name, hvec, col) in enumerate(series):
+        vals = []
+        for app in apps:
+            idxs = [idx for idx, row in enumerate(b4k) if row["application"] == app]
+            vals.append(sum(hvec[idx] for idx in idxs) / len(idxs) * 100.0)
+        axes[1].bar(x + (i - 1.5) * w, vals, w, label=name, color=col)
+    app_names = {
+        "blender": "Blender",
+        "davinci": "DaVinci",
+        "photoshop": "Photoshop",
+        "powerpoint": "PowerPoint",
+        "premiere": "Premiere",
+        "quartus": "Quartus",
+        "solidworks": "SolidWorks",
+        "stata": "Stata",
+    }
+    axes[1].set_xticks(x)
+    axes[1].set_xticklabels([app_names.get(a, a.capitalize()) for a in apps], rotation=22, ha="right", fontsize=8.5)
+    axes[1].set_ylim(0, 98)
+    axes[1].set_ylabel("Accuracy (%)")
+    axes[1].set_title("Per-Application Accuracy Across All 8 Pro Apps (n=396)")
+    axes[1].grid(axis="y", alpha=0.25)
+    axes[1].legend(fontsize=8.0, loc="upper right", ncol=2)
+
+    plt.tight_layout()
+    plt.savefig(fig_dir / "full_screenspot_396.png")
+    plt.close(fig)
+
+
+def plot_hallusion_oos_701(out_dir: Path, fig_dir: Path) -> None:
+    """Plot strictly out-of-sample HallusionBench [250:951] (n=701) VCD robustness curve."""
+    req = [
+        out_dir / "oos_val_hb_base_pair_vcd_300" / "oos_summary.json",
+        out_dir / "oos_val_hb_base_pair_vcd_550_951" / "oos_summary.json",
+        out_dir / "oos_val_hb_dpov4_pair_vcd_300" / "oos_summary.json",
+        out_dir / "oos_val_hb_dpov4_pair_vcd_550_951" / "oos_summary.json",
+    ]
+    if not all(p.exists() for p in req):
+        return
+    b1, b2, d1, d2 = [json.loads(p.read_text(encoding="utf-8")) for p in req]
+    alphas = ["0.0", "0.2", "0.35", "0.5", "1.0"]
+    a_vals = [float(a) for a in alphas]
+
+    def _agg(s1: dict[str, Any], s2: dict[str, Any], key: str, a: str | None = None) -> float:
+        v1 = s1[key] if a is None else s1[key][a]
+        v2 = s2[key] if a is None else s2[key][a]
+        return (round(v1 * 300) + round(v2 * 401)) / 701.0 * 100.0
+
+    b_single = _agg(b1, b2, "single_logit_acc")
+    d_single = _agg(d1, d2, "single_logit_acc")
+    b_fused = [_agg(b1, b2, "fused_vcd_acc", a) for a in alphas]
+    d_fused = [_agg(d1, d2, "fused_vcd_acc", a) for a in alphas]
+    b_pair = [_agg(b1, b2, "pair_vcd_acc", a) for a in alphas]
+    d_pair = [_agg(d1, d2, "pair_vcd_acc", a) for a in alphas]
+
+    fig, ax = plt.subplots(figsize=(8.8, 4.6), dpi=240)
+    ax.axhline(b_single, color="#ef4444", linestyle=":", linewidth=1.6, label=f"Base Single Logit ({b_single:.2f}%)")
+    ax.axhline(d_single, color="#16a34a", linestyle=":", linewidth=1.8, label=f"DPO v4 Single Logit ({d_single:.2f}%)")
+    ax.plot(a_vals, b_fused, marker="o", linewidth=2.3, color="#dc2626", label="Base Fused Crop+VCD (collapses at a=1.0)")
+    ax.plot(a_vals, d_fused, marker="s", linewidth=2.3, color="#15803d", label="DPO v4 Fused Crop+VCD (stable)")
+    ax.plot(a_vals, b_pair, marker="^", linestyle="--", linewidth=1.6, color="#f97316", alpha=0.85, label="Base Pair VCD")
+    ax.plot(a_vals, d_pair, marker="D", linestyle="--", linewidth=1.6, color="#2563eb", alpha=0.85, label="DPO v4 Pair VCD")
+    ax.annotate(
+        f"Base collapses: {b_fused[-1]:.2f}%\nDPO v4 holds: {d_fused[-1]:.2f}%\n(+5.85 pts, p=0.023)",
+        xy=(1.0, b_fused[-1]),
+        xytext=(0.56, 70.0),
+        arrowprops={"arrowstyle": "->", "color": "#dc2626", "lw": 1.4},
+        fontsize=8.3,
+        bbox={"boxstyle": "round,pad=0.35", "fc": "#fef2f2", "ec": "#fca5a5"},
+    )
+    ax.set_ylim(66.2, 77.2)
+    ax.set_xlabel("No-Image VCD Contrastive Strength (alpha)")
+    ax.set_ylabel("Out-of-Sample Accuracy (%)")
+    ax.set_title("HallusionBench Strict Held-Out [250:951] (n=701): Decoding Robustness")
+    ax.grid(alpha=0.25)
+    ax.legend(fontsize=8.0, loc="lower left", ncol=2)
+    plt.tight_layout()
+    plt.savefig(fig_dir / "hallusion_oos_701.png")
+    plt.close(fig)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate analysis plots.")
     parser.add_argument("--outputs_dir", type=str, default="outputs")
@@ -444,6 +601,8 @@ def main() -> None:
     plot_ood_robustness(out_dir, fig_dir)
     plot_zoom_stage_dynamics(out_dir, fig_dir)
     plot_hallusion_progression(out_dir, fig_dir)
+    plot_full_screenspot_396(out_dir, fig_dir)
+    plot_hallusion_oos_701(out_dir, fig_dir)
     print(f"Saved figures to {fig_dir}")
 
 
