@@ -14,8 +14,8 @@ This guide contains word-for-word English spoken scripts and screen cues aligned
    export HOME=/data/zhengyueguo TMPDIR=/data/zhengyueguo/tmp PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
    CUDA_VISIBLE_DEVICES=0 .venv/bin/python src/app_demo.py --port 7860
    ```
-2. Open two Chrome tabs locally:
-   - Tab 1: `file:///C:/Users/gzy/Desktop/26Fall/CS372/Project/docs/demo_slides.html` (press `F11` fullscreen; use `Left/Right Arrow` keys).
+2. Open two Chrome tabs locally (or open the raw PNG files inside `docs/figures/` directly in full-screen Windows Photos):
+   - Tab 1: `file:///C:/Users/gzy/Desktop/26Fall/CS372/Project/docs/demo_slides.html` (pure full-screen crisp image gallery, zero text-card clutter; press `F11` fullscreen and `Left/Right Arrow` keys to step through the 7 high-res PNGs).
    - Tab 2: `http://localhost:7860` (Gradio demo).
 3. For **Video B (Technical Walkthrough)**, open VS Code in `C:\Users\gzy\Desktop\26Fall\CS372\Project` with `README.md`, `src/diag_baseline.py`, `src/zoom_pipeline.py`, `src/train_sft_ui_v2.py`, `src/train_dpo.py`, `src/eval_adapter.py`, `src/eval_out_of_sample.py`, `src/app_demo.py`, and `notebooks/error_and_ablation_analysis.ipynb` ready in tabs.
 
@@ -23,18 +23,18 @@ This guide contains word-for-word English spoken scripts and screen cues aligned
 
 ## Video A: Project Demo (3–5 Minutes, Non-Technical Pitch)
 
-> **Syllabus rule check:** Show **NO code** in Video A. Focus on motivation, intuition, live running app, visual overlays, and headline results.
+> **Syllabus rule check:** Show **NO code** in Video A. Focus on motivation, crisp full-screen visual figures, live running app, and headline results.
 
 ### [0:00 – 0:45] Problem & Why It Matters
-**[SCREEN: Slide 1 -> Slide 2 (`demo_slides.html`)]**
+**[SCREEN: Image 1 (`demo_ui_grounding_example.png`) -> Image 4 (`zoom_progression_1440p.png`)]**
 > "Hi everyone! Modern AI assistants are getting remarkably good at chatting, yet when you ask a strong 9-billion-parameter vision-language model like Qwen3.5-9B to act as a desktop agent — clicking a tiny icon inside 4K Adobe Premiere, Photoshop, or SolidWorks CAD — it only succeeds **25.2%** of the time, and just **14.95%** on small icons. Why? Because standard models downscale huge 4K screens into a blurry 720p image, turning 15-pixel buttons into indistinct smears. Even surprisingly, if you simply zoom in deeper on the raw model, accuracy actually **collapses from 48.8% down to 32.4%** because the model loses global context. On top of that, when reading dense charts or tricky optical illusions, language priors frequently override what is actually in the pixels."
 
-### [0:45 – 1:35] Visual Proof on Real Software + High-Level Solution
-**[SCREEN: Slide 3 -> Slide 4 (`compare_6_photoshop.png` and `compare_3_davinci.png`)]**
-> "You can see the exact problem on real professional tools here. On the left, in an unseen Adobe Photoshop screenshot, we ask the model to select the gradient tool. The base model — shown by the red dot — misses by 124 pixels. On the right, in a 3.5K DaVinci Resolve interface, it misses a tiny linked-selection icon by over 1,300 pixels.
-> Our system, Grounded Qwen3.5-9B, solves this without throwing away compute. Instead of squinting once at a resized screen, it mimics how a human uses a monitor: first taking a global glance at 1440p, then inspecting progressively tighter high-resolution crops and taking a spatial medoid vote. We combine that with leakage-free specialized practice blended together via a 'LoRA Soup', plus preference alignment and visual contrastive decoding for chart and illusion QA. Even our lightweight 2-stage zoom mode uses **56.7% fewer input tokens** than feeding raw 4K frames while cutting median pixel error down from 15.5 pixels to just **3 pixels**."
+### [0:45 – 1:45] Visual Proof on Real Pro Software + Solution Intuition
+**[SCREEN: Image 2 (`compare_6_photoshop.png`) -> Image 3 (`compare_3_davinci.png`)]**
+> "You can see the exact problem on real professional tools here. First, in an unseen Adobe Photoshop screenshot, we ask the model to select the gradient tool. The base model — shown by the red dot — misses by 124.6 pixels, whereas our system zooms in and hits within **0.6 pixels**. Next, in this 3.5K DaVinci Resolve interface, the base model misses a tiny linked-selection icon by **1,322 pixels**, while our system lands right on the lock icon within **4.1 pixels**.
+> Instead of squinting once at a resized screen, Grounded Qwen3.5-9B mimics how a human uses a monitor: scanning globally at 1440p, inspecting progressively tighter native crops, and taking a spatial medoid vote, backed by specialized leakage-free training blended into a 'LoRA Soup'. Even our lightweight 2-stage zoom mode uses **56.7% fewer input tokens** than feeding raw 4K frames while cutting median pixel error from 15.5 pixels down to just **3.0 pixels**."
 
-### [1:35 – 3:15] Live Gradio App Walkthrough (`http://localhost:7860`)
+### [1:45 – 3:20] Live Gradio App Walkthrough (`http://localhost:7860`)
 **[SCREEN: Switch to Chrome Tab 2 (`http://localhost:7860`)]**
 > "Let's test this live on our Gradio dashboard, which keeps the unmodified base model and our improved adapters loaded side-by-side."
 > - *(Click Premiere example `[0]`: `"enable text shadow"`, ensure `5-Scale Multi-Crop Consensus` is checked, click **Compare Grounding**.)*
@@ -42,9 +42,9 @@ This guide contains word-for-word English spoken scripts and screen cues aligned
 > - *(Switch to Tab 2: **Anti-Hallucination Visual QA**, click a chart/table example, ensure **Enable Native-Res Evidence Zoom** and **Enable VCD Calibration** are checked, click **Compare Answers**.)*
 > "In the second tab, we verify visual QA. Rather than guessing from blurry labels, our pipeline crops the relevant region at native resolution and runs calibrated Yes/No verification with Visual Contrastive Decoding, suppressing prior hallucinations."
 
-### [3:15 – 4:10] Quantitative Results & Out-of-Sample Proof
-**[SCREEN: Switch back to Slide 5 (`ablation_comparison.png`, `hallusion_vs_vcd_progression.png`, summary table)]**
-> "Across our full evaluation suites, Grounded Qwen3.5-9B lifts ScreenSpot-Pro accuracy by **+46 percentage points** from **25.2% to 71.2%**, pushing small icons from **14.95% to 58.88%**. To make sure we didn't overfit, we tested a completely untouched held-out split including unseen Photoshop and PowerPoint interfaces, where accuracy reached **78.77%**. Under blur, JPEG compression, low contrast, and distractor occlusion, our system leads every baseline, and on HallusionBench our DPO v4 alignment pushes Visual-Semantic chart and table understanding up to **88.9%** (with **93.9%** on tables). Thanks for watching!"
+### [3:20 – 4:15] Quantitative Results & Out-of-Sample Generalization
+**[SCREEN: Image 5 (`ablation_comparison.png`) -> Image 6 (`hallusion_vs_vcd_progression.png`) -> Image 7 (`ood_robustness.png`)]**
+> "Across our full evaluation suites, Grounded Qwen3.5-9B lifts ScreenSpot-Pro accuracy by **+46 percentage points** from **25.2% to 71.2%**, pushing small icons from **14.95% to 58.88%**. On a completely untouched held-out split including unseen Photoshop and PowerPoint interfaces, accuracy reaches **78.77%**. On HallusionBench, DPO v4 alignment pushes Visual-Semantic chart and table understanding up to **88.9%** (with **93.9%** on tables), and under blur, JPEG compression, low contrast, and occlusion, our system leads every baseline. Thanks for watching!"
 
 ---
 

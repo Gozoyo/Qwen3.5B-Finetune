@@ -28,7 +28,7 @@ def plot_training_curves(
     dpo_v4_path: Path | None = None,
 ) -> None:
     """Plot UI SFT validation-loss curves and DPO reward-margin / loss curves."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.6), dpi=150)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.6), dpi=240)
 
     sft_series = [
         ("UI-SFT v1 (Best val=0.2167)", sft_metrics_path, "#2563eb"),
@@ -108,7 +108,7 @@ def plot_error_distance_histogram(records_path: Path, fig_dir: Path) -> None:
     if not misses:
         return
 
-    fig, ax = plt.subplots(figsize=(7.5, 4.5), dpi=150)
+    fig, ax = plt.subplots(figsize=(7.5, 4.5), dpi=240)
     bins = [0, 50, 100, 200, 400, 600, 900, 1500, 3000]
     counts, edges = np.histogram(misses, bins=bins)
     labels = [f"{edges[i]}–{edges[i+1]}" for i in range(len(counts))]
@@ -181,7 +181,7 @@ def plot_ablation_bars(summary_specs: list[tuple[str, Path | None, Path | None]]
 
     x = np.arange(len(labels))
     width = 0.2
-    fig, ax = plt.subplots(figsize=(13.5, 5.4), dpi=150)
+    fig, ax = plt.subplots(figsize=(13.5, 5.4), dpi=240)
     b1 = ax.bar(x - 1.5 * width, ss_overall, width, label="ScreenSpot-Pro Overall", color="#2563eb")
     b2 = ax.bar(x - 0.5 * width, ss_icon, width, label="ScreenSpot-Pro Icon", color="#0ea5e9")
     b3 = ax.bar(x + 0.5 * width, ss_text, width, label="ScreenSpot-Pro Text", color="#6366f1")
@@ -227,7 +227,7 @@ def plot_crop_ablation(out_dir: Path, fig_dir: Path) -> None:
 
     x = np.arange(len(fracs))
     w = 0.25
-    fig, ax = plt.subplots(figsize=(7.5, 4.5), dpi=150)
+    fig, ax = plt.subplots(figsize=(7.5, 4.5), dpi=240)
     b1 = ax.bar(x - w, overall, w, label="Overall", color="#2563eb")
     b2 = ax.bar(x, icon, w, label="Icon", color="#0ea5e9")
     b3 = ax.bar(x + w, text, w, label="Text", color="#6366f1")
@@ -262,7 +262,7 @@ def plot_ood_robustness(out_dir: Path, fig_dir: Path) -> None:
     conds = ["clean", "blur_jpeg", "low_contrast", "occlusion"]
     x = np.arange(len(conds))
     w = 0.2
-    fig, ax = plt.subplots(figsize=(9.5, 4.7), dpi=150)
+    fig, ax = plt.subplots(figsize=(9.5, 4.7), dpi=240)
     offset_start = -(len(loaded) - 1) / 2.0 * w
     for i, (label, data, color) in enumerate(loaded):
         vals = [data.get(c, {}).get("accuracy", 0.0) * 100.0 for c in conds]
@@ -292,7 +292,7 @@ def plot_zoom_stage_dynamics(out_dir: Path, fig_dir: Path) -> None:
     b = json.loads(base_3.read_text(encoding="utf-8"))
     s = json.loads(sft_3.read_text(encoding="utf-8"))
 
-    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.6), dpi=150)
+    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.6), dpi=240)
     stages = ["Stage 1\n(1440p Global)", "Stage 2\n(0.45 Medium)", "Stage 3\n(0.20 Tight)"]
     b_vals = [b["stage1_acc"] * 100, b["stage2_acc"] * 100, b["stage3_acc"] * 100]
     s_vals = [s["stage1_acc"] * 100, s["stage2_acc"] * 100, s["stage3_acc"] * 100]
@@ -363,7 +363,7 @@ def plot_hallusion_progression(out_dir: Path, fig_dir: Path) -> None:
         return
     x = np.arange(len(names))
     w = 0.34
-    fig, ax = plt.subplots(figsize=(11.5, 4.8), dpi=150)
+    fig, ax = plt.subplots(figsize=(11.5, 4.8), dpi=240)
     b1 = ax.bar(x - w / 2, ovs, w, label="Overall Accuracy (%)", color="#2563eb")
     b2 = ax.bar(x + w / 2, vss, w, label="Visual-Semantic (VS) Accuracy (%)", color="#16a34a")
     for grp in (b1, b2):
@@ -392,7 +392,7 @@ def plot_hallusion_subcategories(records_path: Path, fig_dir: Path) -> None:
     cats = sorted(totals.keys(), key=lambda c: corrects[c] / totals[c])
     accs = [corrects[c] / totals[c] * 100.0 for c in cats]
 
-    fig, ax = plt.subplots(figsize=(8.5, 4.5), dpi=150)
+    fig, ax = plt.subplots(figsize=(8.5, 4.5), dpi=240)
     colors = ["#ef4444" if a < 70 else "#f59e0b" if a < 82 else "#22c55e" for a in accs]
     bars = ax.barh(cats, accs, color=colors)
     for b, a, c in zip(bars, accs, cats):
