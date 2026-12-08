@@ -151,7 +151,7 @@ def build_demo(processor: Any, model: Any, data_dir: Path) -> gr.Blocks:
     with gr.Blocks(title="Grounded Qwen3.5-9B Demo") as demo:
         gr.Markdown(
             "# Grounded Qwen3.5-9B: Multi-Scale Zoom Perception + LoRA Soup + DPO + VCD\n"
-            "Side-by-side comparison of **Base `Qwen3.5-9B`** vs. **Improved Model (5-Scale Multi-Crop `71.2%` ScreenSpot-Pro / `80.0%` HallusionBench)**."
+            "Side-by-side comparison of **Base `Qwen3.5-9B`** vs. **Improved Model (5-Scale Multi-Crop: `73.99%` on all 396 ScreenSpot-Pro tasks vs `59.85%` base 4K)**."
         )
         with gr.Tab("UI Element Grounding (Multi-Crop + LoRA Soup)"):
             with gr.Row():
@@ -161,7 +161,7 @@ def build_demo(processor: Any, model: Any, data_dir: Path) -> gr.Blocks:
             with gr.Row():
                 ui_instr = gr.Textbox(label="UI Target Instruction", placeholder="e.g. enable text shadow")
                 ui_frac = gr.Slider(0.25, 0.65, value=0.45, step=0.05, label="2-Stage Crop Fraction")
-                ui_mc = gr.Checkbox(value=True, label="5-Scale Multi-Crop Consensus (71.2%)")
+                ui_mc = gr.Checkbox(value=True, label="5-Scale Multi-Crop Consensus")
                 ui_btn = gr.Button("Compare Grounding", variant="primary")
             ui_report = gr.Markdown()
             ui_btn.click(run_ui_comparison, inputs=[ui_img, ui_instr, ui_frac, ui_mc], outputs=[ui_overlay, ui_crop, ui_report])
