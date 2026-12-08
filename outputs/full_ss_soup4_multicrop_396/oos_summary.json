@@ -1,0 +1,33 @@
+{
+  "benchmark": "ScreenSpot-Pro (Out-of-Sample)",
+  "slice": "[0:396]",
+  "mode": "multicrop",
+  "single_max_pixels": 921600,
+  "num_samples": 396,
+  "accuracy": 0.7399,
+  "avg_latency_sec": 8.657,
+  "avg_in_tokens": 3532.0,
+  "median_err_px": 3.35,
+  "mean_err_px": 145.13,
+  "by_ui_type": {
+    "icon": 0.5965,
+    "text": 0.8489
+  },
+  "by_application": {
+    "blender": 0.7551,
+    "davinci": 0.7273,
+    "photoshop": 0.7843,
+    "powerpoint": 0.8519,
+    "premiere": 0.4615,
+    "quartus": 0.6889,
+    "solidworks": 0.8442,
+    "stata": 0.6486
+  },
+  "by_group": {
+    "CAD": 0.8442,
+    "Creative": 0.694,
+    "Dev": 0.6889,
+    "Office": 0.8519,
+    "Scientific": 0.6486
+  }
+}

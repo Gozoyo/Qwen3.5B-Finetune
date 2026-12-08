@@ -1,9 +1,8 @@
 """Strict out-of-sample (held-out split) evaluation to check generalization and overfitting.
 
-Evaluates completely unseen evaluation slices that were excluded from all training AND
-excluded from all `[0:250]` development hyperparameter/weight sweeps:
-1. ScreenSpot-Pro `[250:396]` (146 held-out rows across unseen `blender`, `photoshop`, `powerpoint`).
-2. HallusionBench `(seed=42)[250:550]` (300 held-out rows across all 8 subcategories).
+Evaluates any contiguous slice `[--start_idx:--end_idx]` in a single run. Reported results use:
+1. ScreenSpot-Pro `[0:396]` (all 396 tasks; `[250:396]` is the never-tuned tail, 146 rows).
+2. HallusionBench `(seed=42)[250:951]` (all 701 rows outside the `[0:250]` development slice).
 
 AI Attribution: Out-of-sample validation harness written for post-tuning generalization verification.
 """

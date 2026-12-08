@@ -424,19 +424,14 @@ def _load_jsonl(path: Path) -> list[dict[str, Any]]:
 def plot_full_screenspot_396(out_dir: Path, fig_dir: Path) -> None:
     """Plot 100% ScreenSpot-Pro (n=396) accuracy with 95% Wilson CIs, tokens, and per-app bars."""
     req = [
-        out_dir / "diag_200" / "screenspot_records.jsonl",
-        out_dir / "oos_val_ss_base_146" / "oos_records.jsonl",
+        out_dir / "full_ss_base_720p_396" / "oos_records.jsonl",
         out_dir / "full_ss_base_4k_396" / "oos_records.jsonl",
         out_dir / "full_ss_soup4_2stage_396" / "oos_records.jsonl",
-        out_dir / "exp_multicrop_v2_soup4_records_250" / "multicrop_v2_records.jsonl",
-        out_dir / "oos_val_ss_soup4_multicrop_146" / "oos_records.jsonl",
+        out_dir / "full_ss_soup4_multicrop_396" / "oos_records.jsonl",
     ]
     if not all(p.exists() for p in req):
         return
-    b720 = _load_jsonl(req[0]) + _load_jsonl(req[1])
-    b4k = _load_jsonl(req[2])
-    z2s = _load_jsonl(req[3])
-    mc5 = _load_jsonl(req[4]) + _load_jsonl(req[5])
+    b720, b4k, z2s, mc5 = [_load_jsonl(p) for p in req]
 
     hits_720 = [bool(r["hit"]) for r in b720]
     hits_4k = [bool(r["hit"]) for r in b4k]
@@ -514,28 +509,21 @@ def plot_full_screenspot_396(out_dir: Path, fig_dir: Path) -> None:
 def plot_hallusion_oos_701(out_dir: Path, fig_dir: Path) -> None:
     """Plot strictly out-of-sample HallusionBench [250:951] (n=701) VCD robustness curve."""
     req = [
-        out_dir / "oos_val_hb_base_pair_vcd_300" / "oos_summary.json",
-        out_dir / "oos_val_hb_base_pair_vcd_550_951" / "oos_summary.json",
-        out_dir / "oos_val_hb_dpov4_pair_vcd_300" / "oos_summary.json",
-        out_dir / "oos_val_hb_dpov4_pair_vcd_550_951" / "oos_summary.json",
+        out_dir / "full_hb_base_pair_vcd_701" / "oos_summary.json",
+        out_dir / "full_hb_dpov4_pair_vcd_701" / "oos_summary.json",
     ]
     if not all(p.exists() for p in req):
         return
-    b1, b2, d1, d2 = [json.loads(p.read_text(encoding="utf-8")) for p in req]
+    bs, ds = [json.loads(p.read_text(encoding="utf-8")) for p in req]
     alphas = ["0.0", "0.2", "0.35", "0.5", "1.0"]
     a_vals = [float(a) for a in alphas]
 
-    def _agg(s1: dict[str, Any], s2: dict[str, Any], key: str, a: str | None = None) -> float:
-        v1 = s1[key] if a is None else s1[key][a]
-        v2 = s2[key] if a is None else s2[key][a]
-        return (round(v1 * 300) + round(v2 * 401)) / 701.0 * 100.0
-
-    b_single = _agg(b1, b2, "single_logit_acc")
-    d_single = _agg(d1, d2, "single_logit_acc")
-    b_fused = [_agg(b1, b2, "fused_vcd_acc", a) for a in alphas]
-    d_fused = [_agg(d1, d2, "fused_vcd_acc", a) for a in alphas]
-    b_pair = [_agg(b1, b2, "pair_vcd_acc", a) for a in alphas]
-    d_pair = [_agg(d1, d2, "pair_vcd_acc", a) for a in alphas]
+    b_single = bs["single_logit_acc"] * 100.0
+    d_single = ds["single_logit_acc"] * 100.0
+    b_fused = [bs["fused_vcd_acc"][a] * 100.0 for a in alphas]
+    d_fused = [ds["fused_vcd_acc"][a] * 100.0 for a in alphas]
+    b_pair = [bs["pair_vcd_acc"][a] * 100.0 for a in alphas]
+    d_pair = [ds["pair_vcd_acc"][a] * 100.0 for a in alphas]
 
     fig, ax = plt.subplots(figsize=(8.8, 4.6), dpi=240)
     ax.axhline(b_single, color="#ef4444", linestyle=":", linewidth=1.6, label=f"Base Single Logit ({b_single:.2f}%)")
@@ -545,7 +533,7 @@ def plot_hallusion_oos_701(out_dir: Path, fig_dir: Path) -> None:
     ax.plot(a_vals, b_pair, marker="^", linestyle="--", linewidth=1.6, color="#f97316", alpha=0.85, label="Base Pair VCD")
     ax.plot(a_vals, d_pair, marker="D", linestyle="--", linewidth=1.6, color="#2563eb", alpha=0.85, label="DPO v4 Pair VCD")
     ax.annotate(
-        f"Base collapses: {b_fused[-1]:.2f}%\nDPO v4 holds: {d_fused[-1]:.2f}%\n(+5.85 pts, p=0.023)",
+        f"Base collapses: {b_fused[-1]:.2f}%\nDPO v4 holds: {d_fused[-1]:.2f}%\n(+5.85 pts, McNemar p=8.3e-4)",
         xy=(1.0, b_fused[-1]),
         xytext=(0.56, 70.0),
         arrowprops={"arrowstyle": "->", "color": "#dc2626", "lw": 1.4},

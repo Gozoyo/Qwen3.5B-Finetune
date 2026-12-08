@@ -1,6 +1,6 @@
 # Grounded Qwen3.5-9B: Mitigating Small-Target Blindness and Visual Hallucinations via Multi-Scale Zoom Perception, LoRA Soup, and DPO
 
-An applied multimodal machine learning system that diagnoses and dramatically improves `Qwen/Qwen3.5-9B` across **100% of `ScreenSpot-Pro` (`n=396` across 8 pro apps: `29.80% -> 73.99%` with Multi-Crop; `59.85% -> 65.91%` with 2-Stage Zoom using `56.4%` fewer input tokens than Native 4K, McNemar `p < 0.025`)** and **100% strictly held-out `HallusionBench [250:951]` (`n=701`: `74.32% -> 75.18%` single-logit, and holds `74.89%` vs Base `69.04%` collapse under VCD `a=1.0`, `p=0.0230`)** through coarse-to-fine spatial medoid zoom, leakage-free multi-scale QLoRA fine-tuning, weighted LoRA soup merging, Direct Preference Optimization (DPO), and Visual Contrastive Decoding (VCD).
+Qwen3.5-9B misses small buttons on 4K/5K professional-software screenshots and is easily swayed by language priors on image questions. This project adds multi-scale zoom inference, leakage-free QLoRA fine-tuning merged into a weighted LoRA soup, and DPO with no-image contrastive decoding on top of the frozen base model, raising `ScreenSpot-Pro` accuracy from `29.80%` (720p) and `59.85%` (native 4K) to `73.99%` on all `396` tasks (McNemar `p=3.1e-9` vs 4K), and keeping `HallusionBench` accuracy at `74.89%` under contrastive decoding where the base model drops to `69.04%` (`n=701` held-out).
 
 ## What it Does
 
@@ -29,7 +29,10 @@ python src/exp_inference_upgrades.py \
 # 3. Full ScreenSpot-Pro (n=396) & Held-Out HallusionBench (n=701) evaluation + unit tests
 python -m unittest discover -s tests -v
 python src/eval_out_of_sample.py --task screenspot --mode zoom --single_max_pixels 921600 --start_idx 0 --end_idx 396 --soup_adapters models/checkpoints/qwen35_9b_ui_sft/final_adapter:0.70 models/checkpoints/qwen35_9b_ui_sft_pro/best_adapter:0.30 models/checkpoints/qwen35_9b_ui_sft_v2/best_adapter:0.25 models/checkpoints/qwen35_9b_dpo_v2/final_adapter:1.0 --out_dir outputs/full_ss_soup4_2stage_396
-python src/eval_out_of_sample.py --task hallusion --mode pair_vcd --start_idx 550 --end_idx 951 --adapter_path models/checkpoints/qwen35_9b_dpo_v4/final_adapter --out_dir outputs/oos_val_hb_dpov4_pair_vcd_550_951
+python src/eval_out_of_sample.py --task screenspot --mode single --single_max_pixels 921600 --start_idx 0 --end_idx 396 --out_dir outputs/full_ss_base_720p_396
+python src/eval_out_of_sample.py --task screenspot --mode multicrop --start_idx 0 --end_idx 396 --soup_adapters models/checkpoints/qwen35_9b_ui_sft/final_adapter:0.70 models/checkpoints/qwen35_9b_ui_sft_pro/best_adapter:0.30 models/checkpoints/qwen35_9b_ui_sft_v2/best_adapter:0.25 models/checkpoints/qwen35_9b_dpo_v2/final_adapter:1.0 --out_dir outputs/full_ss_soup4_multicrop_396
+python src/eval_out_of_sample.py --task hallusion --mode pair_vcd --start_idx 250 --end_idx 951 --out_dir outputs/full_hb_base_pair_vcd_701
+python src/eval_out_of_sample.py --task hallusion --mode pair_vcd --start_idx 250 --end_idx 951 --adapter_path models/checkpoints/qwen35_9b_dpo_v4/final_adapter --out_dir outputs/full_hb_dpov4_pair_vcd_701
 
 # 4. Generate figures and launch Gradio demo
 python src/plot_analysis.py
@@ -38,8 +41,8 @@ python src/app_demo.py --port 7860
 
 ## Video Links
 
-- **Project Demo (3–5 min, non-technical overview):** *Pending recording / upload — see [videos/](videos/) and [docs/VIDEO_AND_SELF_ASSESSMENT_GUIDE.md](docs/VIDEO_AND_SELF_ASSESSMENT_GUIDE.md).*
-- **Technical Walkthrough (5–10 min, architecture & code):** *Pending recording / upload — see [videos/](videos/) and [docs/VIDEO_AND_SELF_ASSESSMENT_GUIDE.md](docs/VIDEO_AND_SELF_ASSESSMENT_GUIDE.md).*
+- **Project Demo (3–5 min, non-technical overview):** *Pending recording / upload — see [videos/](videos/).*
+- **Technical Walkthrough (5–10 min, architecture & code):** *Pending recording / upload — see [videos/](videos/).*
 
 ## Evaluation
 
@@ -89,17 +92,17 @@ All quantitative evaluations were executed on Duke EPIC `RTX 4090` (`24 GB`) GPU
 
 ### 4. 100% Full-Benchmark & Strict Out-of-Sample Evaluation (`src/eval_out_of_sample.py`)
 
-To eliminate small-sample (`n=24`) variance and guard against tuning hyperparameters (`crop_fraction`, VCD `alpha`, LoRA soup weights) on `[0:250]`, we report **100% of `ScreenSpot-Pro` (`n=396`)**, its untouched blind tail **`[250:396]` (`n=146`)**, and **100% of non-dev `HallusionBench` (`[250:951]`, `n=701`)** with 95% Wilson CIs and exact two-sided McNemar $p$-values:
+Hyperparameters (`crop_fraction`, VCD `alpha`, LoRA soup weights) were tuned only on the development slice `ScreenSpot-Pro [0:250]` / `HallusionBench (seed=42)[0:250]`. Every row below is a single `src/eval_out_of_sample.py` run over the stated split (output folder in parentheses), reported with 95% Wilson CIs and exact two-sided McNemar $p$-values on paired per-sample hits. We also report the never-tuned tail `ScreenSpot-Pro [250:396]` (`n=146`) separately:
 
 | Benchmark / Split | Variant | Accuracy (Hits/Total) | 95% Wilson CI | Median Error | Avg Tokens / Lat. | Statistical Significance & Notes |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| **`ScreenSpot-Pro` Full (`n=396`)** | `Base (720p, 1-Pass)` | `29.80%` (`118/396`) | `[25.50, 34.48]%` | `93.1 px` | `~948` / `1.91s` | `icon=14.04%`, `text=41.78%` |
-| **`ScreenSpot-Pro` Full (`n=396`)** | `Base (Native 4K, 1-Pass)` | `59.85%` (`237/396`) | `[54.95, 64.56]%` | `20.2 px` | `4,262` / `4.67s` | `icon=44.44%`, `text=71.56%` (`8.29M px`) |
-| **`ScreenSpot-Pro` Full (`n=396`)** | **`4-Way Soup + 2-Stage Zoom (720p)`** | **`65.91%`** (`261/396`) | `[61.11, 70.40]%` | **`6.1 px`** | **`1,858`** / `5.58s` | **`56.4%` fewer tokens than 4K**; `p=0.021` vs 4K, `p=2.0e-33` vs 720p |
-| **`ScreenSpot-Pro` Full (`n=396`)** | **`4-Way Soup + 5-Scale Multi-Crop`** | **`73.99%`** (`293/396`) | `[69.45, 78.07]%` | **`3.3 px`** | `5-pass` / `~13.5s` | `icon=59.65%`, `text=84.89%`; **`p=3.1e-9` vs 4K**, `p=2.5e-44` vs 720p |
-| **`ScreenSpot-Pro [250:396]` (`n=146`, blind tail)** | `Base 720p` / `Base 4K` / **`Soup4 Multi-Crop`** | `37.67%` / `74.66%` / **`78.77%`** | `[71.44, 84.62]%` | `—` / `9.4` / `— px` | `5,302` tok (4K) | Blind `photoshop`/`powerpoint` (`85.19%`), `icon=60.94%`, `text=92.68%` |
-| **`HallusionBench [250:951]` (`n=701`, OOS)** | `Base (Single Logit)` | `74.32%` (`521/701`) | `[70.96, 77.42]%` | `—` | `—` | **`fused_vcd a=1.0` collapses `-5.28` pts to `69.04%` (`484/701`)** |
-| **`HallusionBench [250:951]` (`n=701`, OOS)** | **`DPO v4 (Single Logit / Fused VCD)`** | **`75.18%` (`527/701`)** | `[71.85, 78.23]%` | `—` | `—` | **Holds `74.89%` (`525/701`) at `a=1.0` (`+5.85` pts vs Base, `p=0.0230`)** |
+| **`ScreenSpot-Pro` Full (`n=396`)** | `Base (720p, 1-Pass)` (`full_ss_base_720p_396`) | `29.80%` (`118/396`) | `[25.50, 34.48]%` | `93.1 px` | `~950` / `1.69s` | `icon=14.04%`, `text=41.78%` |
+| **`ScreenSpot-Pro` Full (`n=396`)** | `Base (Native 4K, 1-Pass)` (`full_ss_base_4k_396`) | `59.85%` (`237/396`) | `[54.95, 64.56]%` | `20.2 px` | `4,262` / `4.67s` | `icon=44.44%`, `text=71.56%` (`8.29M px`) |
+| **`ScreenSpot-Pro` Full (`n=396`)** | **`4-Way Soup + 2-Stage Zoom (720p)`** (`full_ss_soup4_2stage_396`) | **`65.91%`** (`261/396`) | `[61.11, 70.40]%` | **`6.1 px`** | **`1,858`** / `5.58s` | **`56.4%` fewer tokens than 4K**; `p=0.021` vs 4K, `p=2.0e-33` vs 720p |
+| **`ScreenSpot-Pro` Full (`n=396`)** | **`4-Way Soup + 5-Scale Multi-Crop`** (`full_ss_soup4_multicrop_396`) | **`73.99%`** (`293/396`) | `[69.45, 78.07]%` | **`3.3 px`** | `5-pass` / `8.66s` | `icon=59.65%`, `text=84.89%`; **`p=3.1e-9` vs 4K**, `p=2.5e-44` vs 720p |
+| **`ScreenSpot-Pro [250:396]` (`n=146`, blind tail; rows 250–395 of the three runs above)** | `Base 720p` / `Base 4K` / **`Soup4 Multi-Crop`** | `37.67%` / `74.66%` / **`78.77%`** | `[71.44, 84.62]%` | `—` / `9.4` / `— px` | `5,302` tok (4K) | Blind `photoshop`/`powerpoint` (`85.19%`), `icon=60.94%`, `text=92.68%` |
+| **`HallusionBench [250:951]` (`n=701`, OOS)** | `Base (Single Logit)` (`full_hb_base_pair_vcd_701`) | `74.32%` (`521/701`) | `[70.96, 77.42]%` | `—` | `—` | **`fused_vcd a=1.0` collapses `-5.28` pts to `69.04%` (`484/701`)** |
+| **`HallusionBench [250:951]` (`n=701`, OOS)** | **`DPO v4 (Single Logit / Fused VCD)`** (`full_hb_dpov4_pair_vcd_701`) | **`75.18%` (`527/701`)** | `[71.85, 78.23]%` | `—` | `—` | **Holds `74.89%` (`525/701`) at `a=1.0` (`+5.85` pts vs Base, McNemar `93` vs `52` discordant, `p=8.3e-4`)**; single-logit gain over Base (`+0.86` pts) is not significant (`p=0.44`) |
 
 **Per-Application `ScreenSpot-Pro` (`n=396`) Accuracy (`Base 720p` -> `Base Native 4K` -> `2-Stage Zoom` -> `5-Scale Multi-Crop`):**
 - `SolidWorks` (`n=77`): `14.3% -> 49.4% -> 67.5% -> 84.4%` (`+70.1` pts over 720p, `+35.0` pts over 4K)
@@ -150,6 +153,18 @@ Controlled single-GPU timing (`outputs/showcase_compare/head2head_summary.json`,
   ![DaVinci Comparison](docs/figures/compare_3_davinci.png)
 - **Adobe Premiere (`"enable text shadow"`):**  
   ![Gradio UI Grounding Example](docs/figures/demo_ui_grounding_example.png)
+
+## References & Relation to Prior Work
+
+- K. Li et al., *ScreenSpot-Pro: GUI Grounding for Professional High-Resolution Computer Use*, 2025. [arXiv:2504.07981](https://arxiv.org/abs/2504.07981)
+- T. Guan et al., *HallusionBench: An Advanced Diagnostic Suite for Entangled Language Hallucination and Visual Illusion in Large Vision-Language Models*, CVPR 2024. [arXiv:2310.14566](https://arxiv.org/abs/2310.14566)
+- R. Rafailov et al., *Direct Preference Optimization: Your Language Model is Secretly a Reward Model*, NeurIPS 2023. [arXiv:2305.18290](https://arxiv.org/abs/2305.18290)
+- S. Leng et al., *Mitigating Object Hallucinations in Large Vision-Language Models through Visual Contrastive Decoding*, CVPR 2024. [arXiv:2311.16922](https://arxiv.org/abs/2311.16922)
+- E. Hu et al., *LoRA: Low-Rank Adaptation of Large Language Models*, ICLR 2022. [arXiv:2106.09685](https://arxiv.org/abs/2106.09685); T. Dettmers et al., *QLoRA*, NeurIPS 2023. [arXiv:2305.14314](https://arxiv.org/abs/2305.14314)
+- M. Wortsman et al., *Model Soups*, ICML 2022. [arXiv:2203.05482](https://arxiv.org/abs/2203.05482)
+- P. Wu & S. Xie, *V\*: Guided Visual Search as a Core Mechanism in Multimodal LLMs*, CVPR 2024. [arXiv:2312.14135](https://arxiv.org/abs/2312.14135); J. Zhang et al., *MLLMs Know Where to Look: Training-free Perception of Small Visual Details*, ICLR 2025. [arXiv:2502.17422](https://arxiv.org/abs/2502.17422)
+
+**What is new here.** Prior zoom/crop methods (V\*, ViCrop) are training-free and use one crop chosen by search or attention. We show that on 4K professional UIs, naive deeper zooming *hurts* the untrained model (`48.8% -> 44.8% -> 32.4%`), fix this with leakage-free multi-scale crop SFT, and combine five crop scales with a spatial-medoid vote over a weighted LoRA soup; on the hallucination side, DPO is used specifically to make no-image VCD safe to apply at full strength.
 
 ## Individual Contributions
 
