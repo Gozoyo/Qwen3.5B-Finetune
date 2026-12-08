@@ -10,11 +10,11 @@ data/train_ui/
 data/external/
 data/processed/
 outputs/smoke_*/
-outputs/*/hallusion_failure_images/
-outputs/*/hallusion_failure_vis/
-outputs/*/screenspot_failure_images/
-outputs/*/screenspot_failure_vis/
-outputs/*/screenspot_zoom_vis/
+outputs/**/hallusion_failure_images/
+outputs/**/hallusion_failure_vis/
+outputs/**/screenspot_failure_images/
+outputs/**/screenspot_failure_vis/
+outputs/**/screenspot_zoom_vis/
 models/Qwen3.5-9B/
 models/checkpoints/*/checkpoint-*
 models/checkpoints/*/*adapter*/

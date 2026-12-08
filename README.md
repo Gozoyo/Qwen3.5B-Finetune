@@ -48,6 +48,8 @@ python src/app_demo.py --port 7860
 
 All quantitative evaluations were executed on Duke EPIC `RTX 4090` (`24 GB`) GPUs in `bfloat16` with `enable_thinking=False`. Evaluation splits `screenspot_pro_00001.parquet` + `screenspot_pro_00004.parquet` (`n=396` across 8 pro applications) are strictly disjoint from all training data: `train_sft_ui.py` and `train_sft_ui_v2.py` exclude every test application (`premiere`, `quartus`, `solidworks`, `stata`, `blender`, `davinci`, `photoshop`, `powerpoint`) and image filename across both `screenspot_pro_00000.parquet` and external grounding corpora.
 
+Configurations in §1–§3 were chosen on the development slice `[0:250]`; the raw records of every sweep behind those choices are kept in [`outputs/dev_sweeps_0_250/`](outputs/dev_sweeps_0_250/README.md), with a table mapping each folder to the row it supports.
+
 ### 1. ScreenSpot-Pro Grounding Progression (`n=250`)
 
 | Model / Inference Variant | Overall | Icon | Text | CAD / Creative / Dev / Sci | Key Finding |
