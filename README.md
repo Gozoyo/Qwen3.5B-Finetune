@@ -41,8 +41,8 @@ python src/app_demo.py --port 7860
 
 ## Video Links
 
-- **Project Demo (3–5 min, non-technical overview):** *Pending recording / upload — see [videos/](videos/).*
-- **Technical Walkthrough (5–10 min, architecture & code):** *Pending recording / upload — see [videos/](videos/).*
+- **Project Demo (`4:57`, 1440p, non-technical overview):** [`videos/project_demo.mp4`](videos/project_demo.mp4)
+- **Technical Walkthrough (`9:54`, 1440p, architecture & code):** [`videos/technical_walkthrough.mp4`](videos/technical_walkthrough.mp4)
 
 ## Evaluation
 
@@ -156,7 +156,7 @@ Controlled single-GPU timing (`outputs/showcase_compare/head2head_summary.json`,
 - **Adobe Premiere (`"enable text shadow"`):**  
   ![Gradio UI Grounding Example](docs/figures/demo_ui_grounding_example.png)
 
-## References & Relation to Prior Work
+### 7. References & Relation to Prior Work
 
 - K. Li et al., *ScreenSpot-Pro: GUI Grounding for Professional High-Resolution Computer Use*, 2025. [arXiv:2504.07981](https://arxiv.org/abs/2504.07981)
 - T. Guan et al., *HallusionBench: An Advanced Diagnostic Suite for Entangled Language Hallucination and Visual Illusion in Large Vision-Language Models*, CVPR 2024. [arXiv:2310.14566](https://arxiv.org/abs/2310.14566)
