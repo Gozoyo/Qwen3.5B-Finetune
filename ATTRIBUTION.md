@@ -18,9 +18,14 @@
 ## Open-Source Libraries
 - PyTorch, Hugging Face `transformers`, `peft`, `trl`, `datasets`, `accelerate`, `bitsandbytes`, `qwen-vl-utils`, `modelscope`, `Pillow`, `numpy`, `pandas`, `matplotlib`, `tqdm`, `gradio`, `jupyter` / `nbformat`.
 
-## AI Development Tools & Engineering Attribution
+## AI Development Tools & Human-AI Division of Work
 
-In accordance with course policy, AI coding assistance was used during development alongside manual engineering, experimentation, and debugging on EPIC GPUs. Specific per-module breakdown:
+In accordance with ECE 386 / CS 372 course policy, generative AI coding assistance was used as a supporting engineering and literature/resource-discovery tool during this solo project. Clear division of intellectual and implementation responsibilities:
+
+- **Core Ideas, Course Methodologies & Experimental Ownership (Zhengyue Guo):** Formulated the research motivation and hypotheses (diagnosing 4K downscaling blindness, 1440p naive-zoom collapse, and VQA prior conflicts), selected and applied course ML techniques (`LoRA` / 4-bit `QLoRA` fine-tuning, `DPO` preference alignment, `Model Soups` weight merging), and designed the **5-scale spatial medoid consensus voting** mechanism (`1440p -> 0.55 -> 0.40 -> 0.28 -> 0.22`), strict test-app/filename exclusion rules, and experimental controls. All training runs, hyperparameter sweeps, ablations, negative results (`DPO v1`, `enable_thinking=True`, CoT overthinking, `1440p` base collapse, `DPO v2 + Zoom` interference), and final reported numbers were **executed, spot-checked/sampled, and verified directly by the author (Zhengyue Guo)** on EPIC GPUs.
+- **AI Assistance Scope:** Assisted with recommending candidate pretrained VLM backbones (`Qwen/Qwen3.5-9B`) and public datasets/benchmarks (`ShowUI-desktop`, `EasyR1-GUI`, `ScreenSpot-v2`, `VLFeedback`, `HA-DPO`, `RLAIF-V`, `Visual-CoT`, `ChartQA`, `NLVR2`) for human screening, plus drafting Python boilerplate and refactoring code modules detailed below.
+
+### Per-Module Engineering & Code Attribution
 
 - **`src/diag_baseline.py`**: AI-assisted scaffolding for dataset loading, JSONL logging, and failure image export; manually debugged Qwen3.5 `enable_thinking=False` chat-template behavior, coordinate JSON extraction, and `shuffle_seed` sampling after discovering unshuffled `HallusionBench` sliced only `VS` examples.
 - **`src/zoom_pipeline.py`**: AI-assisted skeleton for coarse-to-fine cropping; manually diagnosed and redesigned Stage 2 from a two-image `[global, crop]` prompt (`8%` accuracy) to single-image native crops (`zoom_ground_ui`), and later added 5-scale spatial medoid grounding (`multicrop_ground_ui`, reaching `71.2%`) and native-resolution VQA verification (`verify_vqa_native_pair`).
@@ -32,4 +37,6 @@ In accordance with course policy, AI coding assistance was used during developme
 - **`src/eval_out_of_sample.py` & `data/download_datasets.py`**: Written to verify post-tuning out-of-sample generalization on untouched benchmark splits (all of `ScreenSpot-Pro [0:396]` including the never-tuned tail `[250:396]`, and `HallusionBench (seed=42)[250:951]`) and provide reproducible Parquet staging scripts.
 - **`src/plot_analysis.py` & `notebooks/error_and_ablation_analysis.ipynb`**: AI-assisted matplotlib plotting and notebook generation, manually updated and executed against all synced EPIC JSON/JSONL summaries.
 
-All training runs, hyperparameter sweeps, ablations, negative results (`DPO v1`, `enable_thinking=True`, `DPO v2 + Zoom` interference on `HallusionBench`), and final metrics were executed and verified directly by the project team.
+- **`tests/test_pipeline.py`**: Deterministic unit tests for coordinate parsing, bounding-box clamping, OOD occlusion non-overlap, and `BANNED_KEYWORDS` leakage guards; written alongside evaluation audits and executed locally.
+
+All training runs, hyperparameter sweeps, ablations, negative results (`DPO v1`, `enable_thinking=True`, `DPO v2 + Zoom` interference on `HallusionBench`), and final quantitative metrics were executed, spot-checked, and verified directly by the author (`Zhengyue Guo`).
